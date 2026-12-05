@@ -55,7 +55,7 @@ section{display:flex;flex-direction:column;gap:14px}
 #allgood{color:var(--gr);font-weight:600}
 
 /* funnel */
-#s-trials .tw{overflow-x:auto}#trLatest{min-width:560px}#trRates{min-width:440px}#trLatest td:first-child{white-space:nowrap}
+#s-trials .tw{overflow-x:auto}#trLatest{min-width:560px}#trList{min-width:760px}#trList td:nth-child(6){font-weight:800}#trRates{min-width:440px}#trLatest td:first-child{white-space:nowrap}
 .tgl{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}.tgl input{width:18px;height:18px}
 .funnel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;align-items:stretch}
 .fstep{padding:4px 12px;border-left:1px solid var(--line);min-width:0}
@@ -229,6 +229,9 @@ tr.zero td{color:var(--dim)}
  <div class="shead"><div><h2>Trials</h2><div class="sub" id="trSince">Free trials start with build 34.</div></div>
   <label class="tgl"><input type="checkbox" id="trTests"> Show test devices and sandbox</label></div>
  <div class="grid" id="trKpis"></div>
+ <h3 class="lbl" style="margin-top:6px">Every trial <span class="src">from Apple and the app, App Store only</span></h3>
+ <div class="grid" id="trListKpis"></div>
+ <div class="card tw"><h3>Running and recent trials <span class="src">account and install id only</span></h3><table id="trList"></table></div>
  <div class="card ch"><h3>Trials started per day <span class="src">Gulf time, from the app</span></h3><div class="chart"><canvas id="cTrials"></canvas></div></div>
  <div class="two">
   <div class="card tw"><h3>Trial to paid by plan <span class="src" id="trRatesSrc">from Apple notifications</span></h3><table id="trRates"></table></div>
@@ -719,7 +722,7 @@ function drawTrials(ch,cn){
  const tests=trialTests(),T=(tests?D.trials_tests:D.trials)||{},O=T.outcomes||{},R=T.reminders||{},wait=!!T.waiting;
  const box=$('trTests'); box.checked=tests; box.onchange=()=>{try{localStorage.setItem('an.owner.trialTests',box.checked?'1':'0')}catch(e){};drawTrials()};
  const W='<span class=sub title="waiting for Apple notifications">Waiting</span>';
- const PL={yearly:'Yearly 7 day',monthly:'Monthly 3 day'},TR={free_limit:'Free limit',pro_feature:'Pro feature',settings:'Settings',other:'Other'};
+ const PL={yearly:'Yearly',monthly:'Monthly'},TR={free_limit:'Free limit',pro_feature:'Pro feature',settings:'Settings',other:'Other'};
  const ST={in_trial:'In trial',converted:'Paid',cancelled:'Cancelled in trial',refunded:'Refunded',unknown:'Not known yet'};
  $('trSince').textContent=(T.total?'Free trials from the trial paywall (build 34), first one '+day(T.since)+'. ':'Free trials start with build 34 (the trial paywall); none yet in this window. ')+(tests?'Test devices and sandbox included.':'App Store only: test devices and sandbox left out.')+(wait?' Paid, cancelled and refunded wait for Apple notifications: none from the App Store has arrived yet.':'');
  $('trKpis').innerHTML=stat('Trials started',T.total||0,(T.yearly||0)+' yearly, '+(T.monthly||0)+' monthly')
@@ -740,6 +743,21 @@ function drawTrials(ch,cn){
   x.country?cn(x.country):'',TR[x.trigger]||esc(x.trigger),
   wait&&x.status!=='in_trial'?'Waiting':(ST[x.status]||esc(x.status)),'<code>'+esc(x.install)+'</code>']),[0,1,2,3,4,5]);
  if(!(T.latest||[]).length)$('trLatest').innerHTML='<tr><td class=sub>No trials yet</td></tr>';
+ drawTrialList(when);
+}
+// Every trial, one row each (trial_list, 5 Dec 2026): who, the plan, when it
+// started and ends, how long is left, whether it will renew, the reminder.
+function drawTrialList(when){
+ const L=D.trial_list||{},S=L.summary||{},rows=L.rows||[];
+ const LS={active:'In trial, renews',cancelled:'In trial, renewal off',converted:'Paid',expired:'Ended unpaid',refunded:'Refunded',ended_unreported:'Ended (Apple not heard yet)'};
+ const left=x=>{if(x.hours_left==null)return'';const h=x.hours_left,d=Math.floor(h/24);return d?plural(d,'day','days')+(h%24?', '+plural(h%24,'hour','hours'):''):plural(h,'hour','hours')};
+ const yn=v=>v===true?'Yes':v===false?'No':'';
+ $('trListKpis').innerHTML=stat('Running now',S.running||0,(S.renewing||0)+' will renew, '+(S.cancelled||0)+' turned renewal off')
+  +stat('Ending in 24 hours',S.ending_24h||0,'')+stat('Paid after the trial',S.converted||0,S.conversion==null?'no trial has ended yet':S.conversion+'% of ended trials')
+  +stat('Ended unpaid',S.expired||0,(S.refunded||0)+' refunded')+stat('Started in 7 days',S.started_7d||0,'')+stat('With a reminder',S.with_reminder||0,'');
+ table('trList',['Account','Install','Plan','Started','Ends','Left','Renews','Reminder','Status'],rows.map(x=>['<code>'+esc(x.account||'')+'</code>','<code>'+esc(x.install||'')+'</code>',
+  esc(x.plan==='yearly'?'Yearly':x.plan==='monthly'?'Monthly':(x.plan||'')),when(x.started_at),when(x.ends_at),left(x),yn(x.renews),x.reminder?'Yes':'No',esc(x.state==='active'&&x.renews!==true?'In trial':(LS[x.state]||x.state||''))]),[0,1,2,3,4,6,7,8]);
+ if(!rows.length)$('trList').innerHTML='<tr><td class=sub>No trials yet. Each one shows here from the moment it starts.</td></tr>';
 }
 // ---- Gifts
 // META: our own install count around the campaign start. The organic
