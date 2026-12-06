@@ -45,7 +45,7 @@
       <li><strong>Your notes and recordings.</strong> Audio you record or import, along with the transcripts, summaries, actions, and other content generated from it.</li>
       <li><strong>Usage &amp; device data.</strong> Basic app analytics and diagnostics (app opens, feature usage, crash information, device model, OS version) via Google Firebase. When something fails, such as a note that could not be organized, the app also sends our own server the device model, OS version, App Store country, the region and language set on your phone, the kind of connection (Wi Fi, mobile data or offline), your time zone and the server's answer, so we can find and fix the problem. This never includes your notes or your location, and we do not store your IP address with it. Like any web service, Supabase, which runs our server, records the IP address of each request in its logs and keeps them for up to 7 days, for security and fixing problems. To stop misuse, our server also keeps a scrambled form of the address that does not show it, for up to 2 days.</li>
       <li><strong>Advertising measurement.</strong> A few app events (the app opened, your first note, a purchase) go to Meta so we can measure our ads on Facebook and Instagram. Never the content of your notes. See “Advertising” below.</li>
-      <li><strong>Purchase data.</strong> Subscription status is managed by Apple. We learn whether you have an active subscription; we never receive your payment card details.</li>
+      <li><strong>Purchase data.</strong> If you buy on iPhone, Apple manages the subscription and we learn whether you have an active plan. If you buy on the web at notomix.app, Paddle runs the checkout and tells us the plan, its status, its dates and the ID Paddle gives you as a customer. Either way, we never receive your payment card details.</li>
     </ul>
 
     <h2>Where your notes live</h2>
@@ -73,6 +73,11 @@
     <p>With those events Meta receives basic technical information, such as your device model, system version, language, time zone, IP address and an anonymous ID made for this app. We <strong>never</strong> send Meta your notes, recordings, transcripts, actions, name or email address, and Meta’s automatic event collection is turned off in the app.</p>
     <p>NotoMix does not ask for permission to track you across other companies’ apps and websites, so your device’s advertising identifier is never shared. Meta measures our ads through Apple’s SKAdNetwork, which reports installs in aggregate without identifying you. Meta handles this information under its own <a href="https://www.facebook.com/privacy/policy/">privacy policy</a>.</p>
 
+    <h2>Buying Pro on the web</h2>
+    <p>Plans bought on notomix.app are sold by Paddle.com, our reseller and Merchant of Record. Paddle’s checkout opens on our Plans page and runs on Paddle’s own servers. You give Paddle your email address, your payment details and your country, and in some countries your postcode. Paddle uses them to take payment, charge tax, send receipts, handle refunds and prevent fraud, under its own <a href="https://www.paddle.com/legal/privacy">privacy policy</a>. Paddle may also collect information about your device and browser for its fraud checks.</p>
+    <p>So that Pro reaches the right account, we pass Paddle your NotoMix account ID with the order. Paddle sends us back the subscription: which plan, its status, when the trial and the paid period end, and Paddle’s IDs for you and for the subscription. We keep those, and not your email address, name or card.</p>
+    <p><strong>Trial reminder email.</strong> The day before a web trial ends, we ask Paddle for your email address and language and send you one reminder through Resend, an email delivery service. We do not store your address. Resend keeps a record of the email it delivered, under its own <a href="https://resend.com/legal/privacy-policy">privacy policy</a>.</p>
+
     <h2>Third-party services</h2>
     <p>We rely on a small number of trusted providers, each with its own privacy policy:</p>
     <ul>
@@ -82,11 +87,14 @@
       <li><strong>Supabase</strong> (Tokyo, Japan), the server our app talks to.</li>
       <li><strong>Apple iCloud &amp; App Store</strong>, backup and subscriptions.</li>
       <li><strong>Meta Platforms</strong> (Facebook and Instagram), measuring our ads.</li>
+      <li><strong>Paddle</strong>, checkout, payments, receipts and refunds for plans bought on the web.</li>
+      <li><strong>Resend</strong>, the trial reminder email for plans bought on the web.</li>
     </ul>
     <p>We do not sell your personal information.</p>
 
     <h2>Data retention and deletion</h2>
     <p>Your notes remain available until you delete them. Archived notes may be auto-deleted based on the retention period you choose in Settings. You can <strong>delete your account at any time</strong> from <em>Settings → Delete account</em>, which removes your notes from this device and your iCloud and deletes your NotoMix authentication account.</p>
+    <p><strong>Deleting your account does not cancel a plan bought on the web</strong>, so cancel it first in <em>Plans → Manage plan</em>. When you delete your account, we unlink any web subscription from it. We keep only the subscription’s status and dates, no longer tied to you, so that Paddle’s later notices can be matched. Paddle keeps its own order records as tax law requires.</p>
 
     <h2>Children</h2>
     <p>NotoMix is not directed to children under 13 (or the minimum age required in your country), and we do not knowingly collect their personal information.</p>
