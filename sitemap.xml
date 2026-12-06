@@ -6,6 +6,9 @@
   <url><loc>https://notomix.app/support.html</loc><priority>0.5</priority></url>
   <url><loc>https://notomix.app/privacy.html</loc><priority>0.3</priority></url>
   <url><loc>https://notomix.app/terms.html</loc><priority>0.3</priority></url>
+  <url><loc>https://notomix.app/terms-ar.html</loc><priority>0.3</priority></url>
+  <url><loc>https://notomix.app/refunds.html</loc><priority>0.3</priority></url>
+  <url><loc>https://notomix.app/refunds-ar.html</loc><priority>0.3</priority></url>
   <url><loc>https://notomix.app/guides.html</loc><priority>0.6</priority></url>
   <url><loc>https://notomix.app/guides-ar.html</loc><priority>0.6</priority></url>
 <url>
