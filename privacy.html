@@ -37,19 +37,21 @@
     <h1>Privacy Policy</h1>
     <p class="updated">Last updated: December 6, 2026 · <a href="privacy-ar.html" lang="ar" dir="rtl">اقرأ بالعربية</a></p>
 
-    <p class="intro">NotoMix (“NotoMix,” “we,” “us”) turns your voice notes into organized summaries, actions, and searchable notes. This policy explains what we collect, how it’s used, and the choices you have. We built NotoMix to keep your content on your own device and in your own iCloud, not on our servers.</p>
+    <p class="intro">NotoMix (“NotoMix,” “we,” “us”) turns your voice notes into organized summaries, actions, and searchable notes. This policy explains what we collect, how it’s used, and the choices you have. We built NotoMix to keep your content on your own device and in your own iCloud. If you use NotoMix on the web, you can also keep your notes in your NotoMix account on our servers; that is off until you turn it on.</p>
 
     <h2>Information we collect</h2>
     <ul>
       <li><strong>Account information.</strong> When you create an account or sign in with Google or Apple, we receive your name, email address, and (for Google) profile photo through Firebase Authentication.</li>
       <li><strong>Your notes and recordings.</strong> Audio you record or import, along with the transcripts, summaries, actions, and other content generated from it.</li>
+      <li><strong>Notes kept in your account (only if you choose it).</strong> If you choose “Keep your notes in your account” on the web, your notes, with their transcripts, summaries, key points, actions and the names of the people in them, are stored on our servers so you can open them whenever you sign in on the web. Recordings are not kept there. If you never turn it on, nothing changes: your notes stay on your device and in your iCloud.</li>
       <li><strong>Usage &amp; device data.</strong> Basic app analytics and diagnostics (app opens, feature usage, crash information, device model, OS version) via Google Firebase. When something fails, such as a note that could not be organized, the app also sends our own server the device model, OS version, App Store country, the region and language set on your phone, the kind of connection (Wi Fi, mobile data or offline), your time zone and the server's answer, so we can find and fix the problem. This never includes your notes or your location, and we do not store your IP address with it. Like any web service, Supabase, which runs our server, records the IP address of each request in its logs and keeps them for up to 7 days, for security and fixing problems. To stop misuse, our server also keeps a scrambled form of the address that does not show it, for up to 2 days.</li>
       <li><strong>Advertising measurement.</strong> A few app events (the app opened, your first note, a purchase) go to Meta so we can measure our ads on Facebook and Instagram. Never the content of your notes. See “Advertising” below.</li>
       <li><strong>Purchase data.</strong> If you buy on iPhone, Apple manages the subscription and we learn whether you have an active plan. If you buy on the web at notomix.app, Paddle runs the checkout and tells us the plan, its status, its dates and the ID Paddle gives you as a customer. Either way, we never receive your payment card details.</li>
     </ul>
 
     <h2>Where your notes live</h2>
-    <p>Your notes are stored <strong>on your device</strong> and, if you enable iCloud, backed up to <strong>your personal iCloud account</strong>. We do not store your notes on our own servers.</p>
+    <p>Your notes are stored <strong>on your device</strong> and, if you enable iCloud, backed up to <strong>your personal iCloud account</strong>. Unless you choose to keep them in your account on the web, we do not store your notes on our own servers.</p>
+    <p>If you use NotoMix on the web and choose “Keep your notes in your account”, your notes are also stored on our servers, run by Supabase in Tokyo, Japan. They are encrypted in storage and in transit, and only your account can open them in NotoMix. You can turn this off at any time in Settings on the web: your notes come back into that browser and the copies on our servers are deleted. Deleting your account deletes them too. Either way they are gone from our servers within 30 days. The notes on your devices are not affected.</p>
 
     <h2>How your recordings are processed</h2>
     <p>To transcribe and organize your notes, NotoMix uses on-device speech recognition (Apple’s Speech framework) and Google’s Gemini AI models, which we access through secure Supabase Edge Functions. When you record a note or ask a question in “Ask Your Notes,” the relevant audio and/or note text is sent to Google’s Gemini API solely to generate your transcript, summary, actions, and answers. This content is processed to provide the feature and is not used by us to build advertising profiles or sold to third parties.</p>
@@ -57,6 +59,8 @@
     <p><strong>Lecture photos.</strong> Photos you take during a lecture, such as slides or the board, are sent to Google Gemini with the lecture's words to make your study notes. The photos stay on your phone. Our server passes them to Gemini and keeps no copy.</p>
     <p>Google keeps a record of what is sent to the Gemini API, including your recordings and photos, for up to 55 days, only to detect misuse and for legal requirements, as set out in the <a href="https://ai.google.dev/gemini-api/docs/usage-policies">Gemini API usage policies</a>.</p>
     <p>Our own server, which passes your recordings to Gemini and AssemblyAI and keeps no copy of your notes, runs on Supabase in Tokyo, Japan.</p>
+
+    <p><strong>Using NotoMix on our website.</strong> On notomix.app you sign in with Apple, Google or your email; NotoMix cannot be used there without an account. What you record or type is organized the same way as in the app, as described above. While a recording is being made and until it has been organized, it is kept in your browser’s storage on that computer. If you choose “Not now” when asked whether to keep your notes in your account, your notes stay in that browser’s storage and are not kept on our servers.</p>
 
     <h2>How we use information</h2>
     <ul>
@@ -84,7 +88,7 @@
       <li><strong>Google Firebase</strong>, authentication and analytics.</li>
       <li><strong>Google Gemini API</strong> (via Supabase), transcription and AI organization, including lecture photos.</li>
       <li><strong>AssemblyAI</strong>, transcription of meetings and lectures.</li>
-      <li><strong>Supabase</strong> (Tokyo, Japan), the server our app talks to.</li>
+      <li><strong>Supabase</strong> (Tokyo, Japan), the server our app talks to and, if you choose it, where your notes are kept on the web.</li>
       <li><strong>Apple iCloud &amp; App Store</strong>, backup and subscriptions.</li>
       <li><strong>Meta Platforms</strong> (Facebook and Instagram), measuring our ads.</li>
       <li><strong>Paddle</strong>, checkout, payments, receipts and refunds for plans bought on the web.</li>
