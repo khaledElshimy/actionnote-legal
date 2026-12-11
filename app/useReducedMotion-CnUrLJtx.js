@@ -1,0 +1,2 @@
+import{r as n}from"./index-DzjgYxba.js";const r="(prefers-reduced-motion: reduce)";function s(){return typeof matchMedia=="function"&&matchMedia(r).matches}function d(){const[c,o]=n.useState(s);return n.useEffect(()=>{const e=matchMedia(r),t=()=>o(e.matches);return e.addEventListener("change",t),()=>e.removeEventListener("change",t)},[]),c}export{d as u};
+//# sourceMappingURL=useReducedMotion-CnUrLJtx.js.map
