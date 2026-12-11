@@ -1,2 +1,0 @@
-import{j as a,L as i}from"./index-vn6HWiEu.js";function t({to:s,label:r}){return a.jsx("div",{className:"split-back",children:a.jsxs(i,{className:"btn btn-sm",to:s,style:{background:"var(--card)",color:"var(--text)",border:"1.5px solid var(--line2)",gap:6},children:[a.jsx("span",{className:"i i-back s16 flip","aria-hidden":"true"}),r]})})}export{t as S};
-//# sourceMappingURL=SplitBack-7KcLsMg0.js.map
