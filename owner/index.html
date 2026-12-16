@@ -230,6 +230,13 @@ tr.zero td{color:var(--dim)}
   <div class="card tw"><h3>What they bought</h3><table id="pwProducts"></table></div>
   <div class="card tw"><h3>Where they saw it</h3><table id="pwDoors"></table></div>
  </div>
+ <div class="shead"><div><h2>Paywall on the web</h2><div class="sub" id="pwwSince">Plans and the trial card on notomix.app, paid through Paddle.</div></div></div>
+ <div class="card"><h3>From seeing Pro to paying <span class="src">from the web, the last two steps also from Paddle</span></h3><div class="funnel" id="pwwFunnel"></div></div>
+ <div class="grid" id="pwwKpis"></div>
+ <div class="two">
+  <div class="card tw"><h3>Plans they chose</h3><table id="pwwPlans"></table></div>
+  <div class="card tw"><h3>Where they saw it</h3><table id="pwwDoors"></table></div>
+ </div>
  <div class="shead"><div><h2>Installs</h2><div class="sub">First opens of App Store builds, internal phones left out. Days in Gulf time.</div></div></div>
  <div class="grid" id="instKpis"></div>
  <div class="card tw"><h3>Installs day by day</h3><table id="instDays"></table></div>
@@ -243,6 +250,9 @@ tr.zero td{color:var(--dim)}
  <h3 class="lbl" style="margin-top:6px">Every trial <span class="src">from Apple and the app, App Store only</span></h3>
  <div class="grid" id="trListKpis"></div>
  <div class="card tw"><h3>Running and recent trials <span class="src">account and install id only</span></h3><table id="trList"></table></div>
+ <h3 class="lbl" style="margin-top:6px">Every web trial <span class="src">from Paddle, notomix.app</span></h3>
+ <div class="grid" id="trwKpis"></div>
+ <div class="card tw"><h3>Web trials and subscriptions <span class="src">account id only, tap one to see everything they did; your own account is a test and not counted</span></h3><table id="trwList"></table></div>
  <div class="card ch"><h3>Trials started per day <span class="src">Gulf time, from the app</span></h3><div class="chart"><canvas id="cTrials"></canvas></div></div>
  <div class="two">
   <div class="card tw"><h3>Trial to paid by plan <span class="src" id="trRatesSrc">from Apple notifications</span></h3><table id="trRates"></table></div>
@@ -791,6 +801,28 @@ function drawTrials(ch,cn){
   wait&&x.status!=='in_trial'?'Waiting':(ST[x.status]||esc(x.status)),'<code>'+esc(x.install)+'</code>']),[0,1,2,3,4,5]);
  if(!(T.latest||[]).length)$('trLatest').innerHTML='<tr><td class=sub>No trials yet</td></tr>';
  drawTrialList(when);
+ drawWebMoney(when);
+}
+// ---- The web's paywall and trials (16 Dec 2026): steps from the web's
+// events, outcomes from Paddle (owner_web_money).
+const WEBPLAN={monthly:'Monthly',yearly:'Yearly'};
+const webDoor=d=>{d=String(d||'unknown');const [a,b]=d.split('.');return a==='plans'?(b&&b!=='page'?'Plans, from '+b.replace(/_/g,' '):'Plans page'):a==='trial'?'Trial card, '+(b==='any'?'anywhere':b==='talk'?'talking':b==='type'?'typing':b==='file'?'a file':b==='ask'?'Ask':b||''):d.replace(/_/g,' ')};
+function drawWebMoney(when){
+ const P=D.paywall_web||{},T=D.trials_web||{},S=T.summary||{},rows=T.rows||[];
+ const steps=[['Saw Pro',P.people,'people'],['Chose a plan',P.picked_plan,'people'],['Opened the checkout',P.started_buying,'people'],['Started a trial',P.trials,'trials'],['Paid',P.paid,'purchases']];
+ const top=Math.max(1,...steps.map(x=>x[1]||0));
+ $('pwwFunnel').innerHTML=steps.map((x,i)=>'<div class=fstep><div class=k>'+x[0]+'</div><div class=v>'+(x[1]||0)+'</div><div class=r>'+(i&&steps[0][1]?pct(x[1]||0,steps[0][1])+' of those who saw it':'')+'</div><div class=o>'+x[2]+'</div><div class=fbar style="width:'+Math.max(3,100*(x[1]||0)/top)+'%"></div></div>').join('')+'<div></div>';
+ $('pwwSince').textContent=D.paywall_web?'Plans and the trial card on notomix.app, paid through Paddle. People counted once, from the first time they saw it in this window.':'Plans and the trial card on notomix.app. The numbers start once the web sends its events.';
+ $('pwwKpis').innerHTML=stat('Views',P.views||0,plural(P.people||0,'person','people'))+stat('Bought',P.buyers||0,'people who started a trial or paid')+stat('Closed the checkout',P.cancelled||0,'times')+stat('Payment errors',P.failed||0,'')+stat('New at Paddle',P.paddle_new||0,(P.paddle_new_trials||0)+' with a trial, counted by Paddle');
+ table('pwwPlans',['Plan','People'],(P.picked||[]).map(x=>[esc(WEBPLAN[x.plan]||x.plan),x.people]),[0]);
+ table('pwwDoors',['Door','People'],(P.by_door||[]).map(x=>[esc(webDoor(x.door)),x.people]),[0]);
+ $('trwKpis').innerHTML=stat('In trial',S.running||0,(S.renewing||0)+' renew, '+(S.cancelled||0)+' turned renewal off')+stat('Ending in 24 hours',S.ending_24h||0,'')
+  +stat('Paid after the trial',S.converted||0,S.conversion!=null?S.conversion+'% of ended trials':'no trial has ended yet')+stat('Ended unpaid',S.expired||0,'')
+  +stat('Reminder sent',S.reminded||0,'the email the day before')+stat('Paying without a trial',S.paying_no_trial||0,'');
+ const LS={renewing:'In trial, renews',cancelled:'In trial, renewal off',converted:'Paid',expired:'Ended unpaid',paying:'Paying',canceled:'Cancelled',past_due:'Payment due',paused:'Paused'};
+ const left=x=>{if(x.hours_left==null)return'';const h=x.hours_left,d=Math.floor(h/24);return d?plural(d,'day','days')+(h%24?', '+plural(h%24,'hour','hours'):''):plural(h,'hour','hours')};
+ const sday=t=>t?new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
+ table('trwList',['Started','Account','Plan','Status'],rows.map(x=>['<span style="white-space:nowrap">'+esc(sday(x.started_at))+'</span>',(x.person?'<a href="#activity" data-act="'+esc(x.person)+'"><code>'+esc(x.account)+'</code></a>':'<code>'+esc(x.account)+'</code>')+(x.test?' <span class=dim>you, test</span>':''),esc(WEBPLAN[x.plan]||x.plan)+(x.trial?'':' <span class=dim>no trial</span>'),esc(LS[x.state]||x.state)+(left(x)?' <span class=dim>'+esc(left(x))+' left</span>':'')+(x.reminded?' <span class=dim>reminder sent</span>':'')]),[0,1,2,3],12);
 }
 // Every trial, one row each (trial_list, 5 Dec 2026): who, the plan, when it
 // started and ends, how long is left, whether it will renew, the reminder.
