@@ -9,6 +9,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,
 .wrap0{max-width:1180px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right)) 80px max(16px,env(safe-area-inset-left))}
 h1{font-size:24px;margin:0;letter-spacing:-.5px;font-weight:800}
 h2{font-size:20px;margin:0;letter-spacing:-.3px;font-weight:800}
+.ios-h{margin:24px 0 2px}.ios-s{margin:0 0 12px}
 h3{font-size:13px;margin:0 0 10px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.7px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 h3 .src{text-transform:none;letter-spacing:0;font-weight:500;color:var(--dim);font-size:12px}
 .sub{color:var(--mut);font-size:13px}.sub a{color:var(--bl)}.dim{color:var(--dim)}
@@ -291,6 +292,17 @@ tr.zero td{color:var(--dim)}
   <div class="card tw"><h3>Noto and the app in use</h3><table id="feat"></table></div>
   <div class="card tw"><h3>How notes come in</h3><table id="cap"></table></div>
   <div class="card tw"><h3>The + sheet <span class="src">counted from 11 Nov</span></h3><table id="sheet"></table></div>
+ </div>
+ <h2 class="ios-h">Screens and taps on the iPhone</h2><div class="sub ios-s">App Store only, from the build after 2.3.1</div>
+ <div class="card" id="iosNone" hidden><span class=sub>Nothing yet. Screens and taps start once people have the build after 2.3.1.</span></div>
+ <div class="grid" id="iosKpis"></div>
+ <div class="two">
+  <div class="card tw"><h3>Screens <span class="src">iPhone</span></h3><table id="iosScreens"></table></div>
+  <div class="card tw"><h3>Taps <span class="src">screen, then what was tapped</span></h3><table id="iosTaps"></table></div>
+ </div>
+ <div class="two">
+  <div class="card tw"><h3>Where they left <span class="src">last screen before 30 minutes away</span></h3><table id="iosLeaves"></table></div>
+  <div class="card tw"><h3>Builds sending these</h3><table id="iosVersions"></table></div>
  </div>
 </section>
 
@@ -651,6 +663,7 @@ drawMeta();
 drawPaywall();
 drawTrials(chart,cname);
 drawWeb(chart);
+drawIosUi();
 $('asRev').innerHTML=RV.length?RV.map(r=>'<div class=fb><div class=sub>'+esc(r.ts)+' · '+esc(r.territory||'')+' · <span class=stars>'+'★'.repeat(r.rating||0)+'</span></div><div class=m><b>'+esc(r.title||'')+'</b> '+esc(r.body||'')+'</div></div>').join(''):'<span class=sub>No written reviews yet</span>';
 $('nFb').textContent=FB.length+RV.length; $('nFb').hidden=!(FB.length+RV.length);
 
@@ -892,6 +905,14 @@ function device(d){d=String(d||'');if(d.startsWith('web.')){const [,b,o]=d.split
 const WEBN={app_opened:'Opened NotoMix',screen_viewed:'Opened a screen',ui_tap:'Tapped',client_error:'Page error',sign_in_completed:'Signed in',paywall_shown:'Saw Pro or the trial offer',plan_selected:'Chose a plan',purchase_started:'Opened the checkout',purchase_succeeded:'Paid',purchase_cancelled:'Closed the checkout',purchase_failed:'Payment failed',recording_started:'Started recording',recording_completed:'Finished recording',recording_discarded:'Threw a recording away',recording_start_failed:'Could not start the mic',action_ticked:'Ticked an action',note_shared:'Shared a note',app_first_open:'Opened NotoMix for the first time'};
 const evName=e=>WEBN[e]||NAMES[e]||(String(e).startsWith('ai.')?'AI: '+String(e).slice(3):String(e).replace(/_/g,' '));
 const screenName=s=>String(s||'').replace(/\./g,' › ')||'home';
+function drawIosUi(){const U=D.ios_ui||{},K=U.kpis||{};
+ $('iosNone').hidden=!!K.people;
+ $('iosKpis').innerHTML=K.people?stat('People',K.people,'sent screens or taps')+stat('Screens seen',K.views||0,(K.screens||0)+' different screens')+stat('Taps',K.taps||0,K.people?Math.round((K.taps||0)/K.people)+' per person':'')+stat('First one',U.first?esc(day(U.first)):'',U.first?esc(new Date(U.first).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})):''):'';
+ table('iosScreens',['Screen','Views','People'],(U.screens||[]).map(x=>[esc(screenName(x.screen)),x.views,x.people]),[0],12);
+ table('iosTaps',['Tap','Times','People'],(U.taps||[]).map(x=>[esc(String(x.tap).replace('.',' › ')),x.n,x.people]),[0],12);
+ table('iosLeaves',['Screen','Times'],(U.leaves||[]).map(x=>[esc(screenName(x.screen)),x.n]),[0],10);
+ table('iosVersions',['Build','People'],(U.versions||[]).map(x=>[esc(x.version),x.people]),[0],10);
+}
 function drawWeb(chart){const W=D.web;
  $('webNone').hidden=!!(W&&W.kpis&&W.kpis.people);
  if(!W){['webFunnel','webKpis'].forEach(i=>$(i).innerHTML='');['webAi','webPeople','webScreens','webTaps','webMoments','webErrors','webDevices','webLangs'].forEach(i=>table(i,['Nothing yet'],[]));return}
