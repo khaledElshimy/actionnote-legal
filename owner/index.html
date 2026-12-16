@@ -123,6 +123,16 @@ tr.zero td{color:var(--dim)}
 .fbc .m{background:var(--card2);border-radius:10px;padding:8px 10px}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--gr);color:#06210f;font-weight:800;border-radius:999px;padding:8px 16px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:1}
+.tl{display:flex;flex-direction:column}
+.tl .dayh{font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;padding:14px 0 6px}
+.tl .ev{display:grid;grid-template-columns:44px 52px minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.tl .ev .t{font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px}
+.tl .ev .w{font-size:12px;font-weight:700}
+.tl .ev .w.web{color:var(--bl)}.tl .ev .w.ph{color:var(--pk)}
+.tl .ev .x{min-width:0;overflow-wrap:anywhere}
+.tl .ev.bad .x{color:var(--am)}
+.devs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.devs .chip{font-weight:700}
 </style></head><body>
 <form id="gate" hidden><h1>NotoMix numbers</h1><div class="sub">Owner only. The password stays on this device.</div>
 <input id="pw" type="password" autocomplete="current-password" placeholder="Password" required><button>Open</button><div id="msg"></div></form>
@@ -137,6 +147,7 @@ tr.zero td{color:var(--dim)}
  <a href="#overview">Overview <span class="n" id="nAttn" hidden></span></a>
  <a href="#growth">Growth</a>
  <a href="#people">People <span class="n" id="nPpl" hidden></span></a>
+ <a href="#web">Web <span class="n" id="nWeb" hidden></span></a>
  <a href="#gifts">Gifts</a>
  <a href="#paywall">Paywall</a>
  <a href="#trials">Trials</a>
@@ -316,6 +327,41 @@ tr.zero td{color:var(--dim)}
 </section>
 
 <!-- AUDIENCE -->
+<!-- WEB -->
+<section id="s-web" hidden>
+ <div class="card" id="webNone" hidden><span class=sub>No web numbers yet. They start once the web sends its events.</span></div>
+ <div class="card"><h3>From landing to paying <span class="src">people on the web</span></h3><div class="funnel" id="webFunnel"></div></div>
+ <div class="grid" id="webKpis"></div>
+ <div class="two">
+  <div class="card ch"><h3>People and screens per day</h3><div class="chart"><canvas id="cWeb"></canvas></div></div>
+  <div class="card tw"><h3>AI on the web <span class="src">server calls the web made</span></h3><table id="webAi"></table></div>
+ </div>
+ <div class="card tw"><div class="shead"><h3 style="margin:0">People on the web <span class="src">newest first, tap one to see everything they did</span></h3></div><table id="webPeople"></table></div>
+ <div class="two">
+  <div class="card tw"><h3>Screens</h3><table id="webScreens"></table></div>
+  <div class="card tw"><h3>Taps <span class="src">screen, then what was tapped</span></h3><table id="webTaps"></table></div>
+ </div>
+ <div class="two">
+  <div class="card tw"><h3>Moments <span class="src">the same names the iPhone sends</span></h3><table id="webMoments"></table></div>
+  <div class="card tw"><h3>Errors in the page</h3><table id="webErrors"></table></div>
+ </div>
+ <div class="two">
+  <div class="card tw"><h3>Browsers</h3><table id="webDevices"></table></div>
+  <div class="card tw"><h3>Languages and regions</h3><table id="webLangs"></table></div>
+ </div>
+</section>
+
+<!-- EVERYTHING ONE PERSON DID -->
+<section id="s-activity" hidden>
+ <div class="card">
+  <div class="shead"><h3 style="margin:0" id="actTitle">Everything they did</h3><span><button class="btn" id="actCopy" hidden>Copy</button> <a href="#people" class="btn" id="actBack">Back</a></span></div>
+  <div class="sub" id="actSub"></div>
+  <div class="devs" id="actDevs"></div>
+  <div class="tl" id="actList"></div>
+  <button class="more" id="actMore" hidden>Show more</button>
+ </div>
+</section>
+
 <section id="s-audience" hidden>
  <div class="shead"><div><h2>Where people are</h2><div class="sub" id="plSub">From 2.2 every event says the App Store country, the phone's region, the app's language and the time zone. Older builds do not, so Apple's downloads by country are the measure until 2.2 is out.</div></div></div>
  <div class="grid" id="plKpis"></div>
@@ -351,7 +397,7 @@ tr.zero td{color:var(--dim)}
 const FN='https://vsqlyitcuawszzxyeueg.supabase.co/functions/v1/owner-dashboard';
 var D, CH={}, loadedAt=0;
 const PER={'24h':'Last 24 hours','7d':'Last 7 days','30d':'Last 30 days','since2':'Since 2.0 (8 Nov)'};
-const SECTIONS=['overview','people','gifts','paywall','trials','meta','growth','newpeople','usage','money','health','audience','feedback'];
+const SECTIONS=['overview','people','web','activity','gifts','paywall','trials','meta','growth','newpeople','usage','money','health','audience','feedback'];
 function getW(){try{const w=localStorage.getItem('an.owner.w');return PER[w]?w:'since2'}catch(e){return'since2'}}
 function setW(w){try{localStorage.setItem('an.owner.w',w)}catch(e){}}
 var win=getW();
@@ -594,6 +640,7 @@ drawGifts();
 drawMeta();
 drawPaywall();
 drawTrials(chart,cname);
+drawWeb(chart);
 $('asRev').innerHTML=RV.length?RV.map(r=>'<div class=fb><div class=sub>'+esc(r.ts)+' · '+esc(r.territory||'')+' · <span class=stars>'+'★'.repeat(r.rating||0)+'</span></div><div class=m><b>'+esc(r.title||'')+'</b> '+esc(r.body||'')+'</div></div>').join(''):'<span class=sub>No written reviews yet</span>';
 $('nFb').textContent=FB.length+RV.length; $('nFb').hidden=!(FB.length+RV.length);
 
@@ -691,7 +738,7 @@ function drawPeople(){const P=pplList();
  $('pplFilters').innerHTML+='<button data-pr=1'+(PR?' class=on':'')+' title="People a notification can reach">Notifications on<i>'+reach+'</i></button>';
  $('pplFilters').innerHTML+=' <span class=sub style="margin-left:6px">Sort</span>'+[['date','Newest first'],['last','Last seen'],['stage','By stage']].map(x=>'<button data-ps="'+x[0]+'"'+(PS===x[0]?' class=on':'')+'>'+x[1]+'</button>').join('');
  const L=P.filter(p=>(PF==='all'||p._s.k===PF)&&(!PR||p.push)), cap=PF==='all'&&!PR&&!PALL?20:1e9;
- $('ppl').innerHTML=L.length?L.slice(0,cap).map(p=>{const s=p._s,sg=signsLine(p);return '<div class=person id="p-'+esc(p.id)+'" style="--c:'+s.c+'"><div class=hd><div class=who><span class=chip>'+esc(s.l)+'</span><span class=id>'+esc(p.id)+'</span><span class=sub>'+esc(whoLine(p))+'</span></div><button class=btn data-copy-p="'+esc(p.id)+'">Copy</button></div>'+
+ $('ppl').innerHTML=L.length?L.slice(0,cap).map(p=>{const s=p._s,sg=signsLine(p);return '<div class=person id="p-'+esc(p.id)+'" style="--c:'+s.c+'"><div class=hd><div class=who><span class=chip>'+esc(s.l)+'</span><span class=id>'+esc(p.id)+'</span><span class=sub>'+esc(whoLine(p))+'</span></div><span><button class=btn data-act="'+esc(p.id)+'">Everything</button> <button class=btn data-copy-p="'+esc(p.id)+'">Copy</button></span></div>'+
   '<dl><dt>Seen</dt><dd class=sub>first '+esc(when(p.first))+', last '+esc(ago(p.last))+'</dd><dt>Did</dt><dd>'+esc(didLine(p))+'</dd><dt>Buying signs</dt><dd'+(sg?'':' class="sub dim"')+'>'+esc(sg||'none yet')+'</dd>'+(giftLine(p)?'<dt>Gifts</dt><dd>'+esc(giftLine(p))+'</dd>':'')+'<dt>Next</dt><dd class=next>'+nextHtml(s.next(p))+'</dd>'+
   (p.feedback?'<dt>Feedback</dt><dd><div class=sub>'+esc(p.feedback.ts)+'</div><div class=qa>'+fbRows(p.feedback.answers).map(r=>'<div'+(r.key?' class=key':'')+'><span>'+esc(r.q)+'</span><span class='+(r.a?'yes':'no')+'>'+(r.a?'Yes':'No')+'</span></div>').join('')+'</div>'+(p.feedback.message?'<div class=m style="margin-top:6px">'+esc(p.feedback.message)+'</div>':'')+'</dd>':'')+'</dl></div>'}).join(''):'<div class="card sub">Nobody here yet</div>';
  $('pplMore').hidden=!(L.length>cap);$('pplMore').textContent='Show all '+L.length}
@@ -806,6 +853,63 @@ function toast(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='
 function copy(text,what){const done=()=>toast('Copied '+what);
  const old=()=>{const a=document.createElement('textarea');a.value=text;a.setAttribute('readonly','');a.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();ok?done():toast('Could not copy')};
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(text).then(done,old);else old()}
+// ---- The web (16 Dec 2026): web events by name only, from owner_web()
+const BROWSER={safari:'Safari',chrome:'Chrome',firefox:'Firefox',edge:'Edge',opera:'Opera',samsung:'Samsung Internet',other:'another browser'};
+const SYSTEM={iphone:'iPhone',ipad:'iPad',mac:'Mac',windows:'Windows',android:'Android',linux:'Linux',chromeos:'Chromebook',other:'another system'};
+function device(d){d=String(d||'');if(d.startsWith('web.')){const [,b,o]=d.split('.');return (BROWSER[b]||b)+' on '+(SYSTEM[o]||o)}return model(d)||'unknown'}
+const WEBN={app_opened:'Opened NotoMix',screen_viewed:'Opened a screen',ui_tap:'Tapped',client_error:'Page error',sign_in_completed:'Signed in',paywall_shown:'Saw Pro or the trial offer',plan_selected:'Chose a plan',purchase_started:'Opened the checkout',purchase_succeeded:'Paid',purchase_cancelled:'Closed the checkout',purchase_failed:'Payment failed',recording_started:'Started recording',recording_completed:'Finished recording',recording_discarded:'Threw a recording away',recording_start_failed:'Could not start the mic',action_ticked:'Ticked an action',note_shared:'Shared a note',app_first_open:'Opened NotoMix for the first time'};
+const evName=e=>WEBN[e]||NAMES[e]||(String(e).startsWith('ai.')?'AI: '+String(e).slice(3):String(e).replace(/_/g,' '));
+const screenName=s=>String(s||'').replace(/\./g,' › ')||'home';
+function drawWeb(chart){const W=D.web;
+ $('webNone').hidden=!!(W&&W.kpis&&W.kpis.people);
+ if(!W){['webFunnel','webKpis'].forEach(i=>$(i).innerHTML='');['webAi','webPeople','webScreens','webTaps','webMoments','webErrors','webDevices','webLangs'].forEach(i=>table(i,['Nothing yet'],[]));return}
+ const K=W.kpis||{},F=W.funnel||{};
+ const nw=$('nWeb');nw.hidden=!K.today;nw.textContent=K.today||'';
+ const steps=[['Landed',F.landed,'opened any page'],['Sign in page',F.signin_page,'opened Sign in'],['Signed in',F.signed_in,'Apple, Google or email'],['Used AI',F.used_ai,'made a note, asked, studied'],['Saw Pro',F.saw_plans,'plans or the trial offer'],['Paid',F.bought,'through Paddle']];
+ const top=Math.max(1,steps[0][1]||0);
+ $('webFunnel').innerHTML=steps.map((x,i)=>'<div class=fstep><div class=k>'+x[0]+'</div><div class=v>'+(x[1]||0)+'</div><div class=r>'+(i&&steps[0][1]?pct(x[1]||0,steps[0][1]):'')+'</div><div class=o>'+x[2]+'</div><div class=fbar style="width:'+Math.max(3,100*(x[1]||0)/top)+'%"></div></div>').join('');
+ $('webKpis').innerHTML=stat('People',K.people||0,(K.new||0)+' new')+stat('Today',K.today||0,'Gulf time')+stat('Signed in',K.signed_in||0,(K.also_iphone||0)+' also on iPhone')+stat('Visits',K.visits||0,(K.views||0)+' screens, '+(K.taps||0)+' taps')+stat('AI calls',K.ai_calls||0,(K.ai_failed||0)+' failed, '+ppl(K.ai_people||0))+stat('Page errors',K.errors||0,'');
+ const days=(W.daily||[]);chart('cWeb','bar',days.map(x=>x.day.slice(5)),[{l:'People',d:days.map(x=>x.people),c:'#7c8cff'},{l:'Screens',d:days.map(x=>x.views),c:'#f472b6'}]);
+ table('webAi',['Call','Calls','OK','Failed','People','Avg'],(W.ai||[]).map(a=>[esc(a.fn),a.calls,a.ok,a.failed,a.people,a.avg_ms!=null?(a.avg_ms/1000).toFixed(1)+' s':'']),[0],8);
+ table('webPeople',['Person','Browser','Seen','Screens','Taps','AI','Signed in','Last screen'],(W.people||[]).map(p=>['<a href="#activity" data-act="'+esc(p.id)+'">'+esc(p.id)+'</a>',esc(device(p.device))+(p.lang?' <span class=dim>'+esc(LANG[p.lang.split('-')[0]]||p.lang)+'</span>':'')+(p.region?' <span class=dim>'+esc(p.region)+'</span>':''),'first '+esc(when(p.first))+', last '+esc(ago(p.last)),p.views,p.taps,p.ai_calls,(p.signed_in?'yes':'no')+(p.iphone?', iPhone too':'')+(p.bought?', paid':p.saw_plans?', saw Pro':''),esc(screenName(p.last_screen))]),[0,1,2,6,7],12);
+ table('webScreens',['Screen','Views','People'],(W.screens||[]).map(x=>[esc(screenName(x.screen)),x.views,x.people]),[0],12);
+ table('webTaps',['Tap','Times','People'],(W.taps||[]).map(x=>[esc(String(x.tap).replace('.',' › ')),x.n,x.people]),[0],12);
+ table('webMoments',['Moment','Times','People'],(W.moments||[]).map(x=>[esc(evName(x.event)),x.n,x.people]),[0],10);
+ table('webErrors',['Screen','Kind','Times','People','Last'],(W.errors||[]).map(x=>[esc(screenName(x.screen)),esc(x.kind),x.n,x.people,esc(ago(x.last))]),[0,1,4],8);
+ table('webDevices',['Browser','People'],(W.devices||[]).map(x=>[esc(device(x.device)),x.people]),[0],8);
+ const LR=(W.langs||[]).map(x=>[esc(LANG[String(x.lang).split('-')[0]]||x.lang),x.people]).concat((W.regions||[]).map(x=>[esc('Region '+x.region),x.people]));
+ table('webLangs',['Language or region','People'],LR,[0],10);
+}
+
+// ---- Everything one person did: read live from owner_activity, iPhone and web together
+var ACT={id:null,limit:300,data:null};
+async function loadActivity(id,limit){ACT.id=id;ACT.limit=limit||300;$('actTitle').textContent='Everything person '+id+' did';$('actSub').textContent='Loading…';$('actList').innerHTML='';$('actDevs').innerHTML='';$('actMore').hidden=true;$('actCopy').hidden=true;
+ let r;try{r=await fetch(FN+'?person='+encodeURIComponent(id)+'&limit='+ACT.limit,{headers:{Authorization:'Basic '+btoa('owner:'+getPw())},cache:'no-store'})}catch(e){$('actSub').textContent='Could not reach the server.';return}
+ if(!r.ok){$('actSub').textContent=r.status===400?'The server does not know this view yet.':'The server said '+r.status+'.';return}
+ ACT.data=await r.json();drawActivity()}
+function evLine(x){let d=x.detail?String(x.detail):'';
+ if(x.event==='screen_viewed')return 'Opened '+screenName(d);
+ if(x.event==='ui_tap'){const i=d.indexOf('.');return 'Tapped '+(i>0?d.slice(i+1).replace(/\./g,' › ')+' on '+screenName(d.slice(0,i)):d)}
+ let s=evName(x.event);if(d&&x.event!=='client_error')s+=' · '+d.replace(/_/g,' ');if(x.event==='client_error')s+=' on '+screenName(d);
+ if(x.error)s+=' · '+(ERN[x.error]||x.error);if(x.duration_s!=null&&x.duration_s>0)s+=' · '+(x.duration_s<90?Math.round(x.duration_s)+' s':Math.round(x.duration_s/60)+' min');return s}
+const isBad=x=>!!x.error||/fail|error|denied/.test(x.event+' '+(x.detail||''));
+function drawActivity(){const A=ACT.data||{},E=A.events||[];
+ $('actSub').textContent=(A.total||0)+' events'+(A.signed_in?', signed in, so every device with this account is here':', not signed in, so only this device')+(E.length<(A.total||0)?'. Showing the newest '+E.length+'.':'.');
+ $('actDevs').innerHTML=(A.devices||[]).map(d=>'<span class=chip>'+esc((d.channel==='web'?'Web ':'iPhone ')+d.id)+' · '+esc(device(d.device))+(d.version?' · '+esc(d.version):'')+' · '+d.events+'</span>').join('');
+ let last='',h='';for(const x of E){const t=new Date(x.ts),day=t.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  if(day!==last){h+='<div class=dayh>'+esc(day)+'</div>';last=day}
+  h+='<div class="ev'+(isBad(x)?' bad':'')+'"><span class=t>'+esc(t.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))+'</span><span class="w '+(x.channel==='web'?'web':'ph')+'">'+(x.channel==='web'?'Web':'iPhone')+'</span><span class=x>'+esc(evLine(x))+'</span></div>'}
+ $('actList').innerHTML=h||'<span class=sub>Nothing recorded for this person</span>';
+ $('actMore').hidden=!(E.length<(A.total||0)&&ACT.limit<2000);$('actCopy').hidden=!E.length}
+function activityText(){const A=ACT.data||{};return 'Person '+ACT.id+'\n'+(A.events||[]).map(x=>new Date(x.ts).toLocaleString('en-GB')+'  '+(x.channel==='web'?'Web':'iPhone')+'  '+evLine(x)).join('\n')}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-act]');if(a){e.preventDefault();location.hash='activity';window.scrollTo({top:0});loadActivity(a.dataset.act);return}
+ if(e.target.id==='actMore'){loadActivity(ACT.id,Math.min(2000,ACT.limit*3));return}
+ if(e.target.id==='actCopy'){copy(activityText(),'person '+ACT.id);return}
+ if(e.target.id==='actBack'&&history.length>1){e.preventDefault();history.back();return}
+});
+window.addEventListener('hashchange',()=>{if(location.hash==='#activity'&&!ACT.id)location.hash='people'});
+
 document.addEventListener('click',e=>{
  const f=e.target.closest('[data-pf]');if(f){PF=f.dataset.pf;PALL=false;drawPeople();return}
  const ps=e.target.closest('[data-ps]');if(ps){PS=ps.dataset.ps;PALL=false;drawPeople();return}
