@@ -3,14 +3,14 @@
   <url><loc>https://notomix.app/</loc><priority>1.0</priority></url>
   <url><loc>https://notomix.app/lectures.html</loc><priority>0.8</priority></url>
   <url><loc>https://notomix.app/meetings.html</loc><priority>0.8</priority></url>
-  <url><loc>https://notomix.app/support.html</loc><priority>0.5</priority></url>
-  <url><loc>https://notomix.app/privacy.html</loc><priority>0.3</priority></url>
-  <url><loc>https://notomix.app/terms.html</loc><priority>0.3</priority></url>
-  <url><loc>https://notomix.app/terms-ar.html</loc><priority>0.3</priority></url>
-  <url><loc>https://notomix.app/refunds.html</loc><priority>0.3</priority></url>
-  <url><loc>https://notomix.app/refunds-ar.html</loc><priority>0.3</priority></url>
-  <url><loc>https://notomix.app/pricing.html</loc><priority>0.6</priority></url>
-  <url><loc>https://notomix.app/pricing-ar.html</loc><priority>0.6</priority></url>
+  <url><loc>https://notomix.app/support</loc><priority>0.5</priority></url>
+  <url><loc>https://notomix.app/privacy</loc><priority>0.3</priority></url>
+  <url><loc>https://notomix.app/terms</loc><priority>0.3</priority></url>
+  <url><loc>https://notomix.app/terms-ar</loc><priority>0.3</priority></url>
+  <url><loc>https://notomix.app/refunds</loc><priority>0.3</priority></url>
+  <url><loc>https://notomix.app/refunds-ar</loc><priority>0.3</priority></url>
+  <url><loc>https://notomix.app/pricing</loc><priority>0.6</priority></url>
+  <url><loc>https://notomix.app/pricing-ar</loc><priority>0.6</priority></url>
   <url><loc>https://notomix.app/guides.html</loc><priority>0.6</priority></url>
   <url><loc>https://notomix.app/guides-ar.html</loc><priority>0.6</priority></url>
 <url>
