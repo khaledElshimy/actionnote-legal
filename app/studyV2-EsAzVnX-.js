@@ -1,0 +1,2 @@
+import{a$ as u,j as e,P as c,b as i,d,h as l,aj as m}from"./index-XeLOSCUK.js";import{GatePage as p}from"./TrialGate-COstxbCE.js";const f=()=>u("study_v2");function r(){const{usage:s}=l();return f()&&m(s)}function g(){return r()?e.jsx(c,{}):null}function h({children:s}){const o=r(),a=i(),{pathname:t}=d(),n=t.replace(/\/$/,"")==="/lectures"||t.startsWith("/lectures/record");return!o||!n?e.jsx(e.Fragment,{children:s}):e.jsx(p,{hook:"lecture",onClose:()=>a("/today",{replace:!0})})}export{h as L,g as R,f as s};
+//# sourceMappingURL=studyV2-EsAzVnX-.js.map
