@@ -1,2 +1,0 @@
-import{B as r,aq as o}from"./index-Cm7F6n9i.js";const i=t=>(t.kind==="meeting"?"/meetings/":t.kind==="lecture"?"/lectures/":"/notes/")+t.id;function u(t,e,s,n){if(r(t,e))return n.today;const a=new Date(e);return a.setDate(a.getDate()-1),r(t,a)?n.yesterday:o(t,s)}const y=(t,e)=>new Intl.DateTimeFormat(e==="ar"?"ar-u-nu-latn":"en-GB-u-nu-latn",{day:"numeric",month:"short",numberingSystem:"latn"}).format(t);export{u as d,i as n,y as s};
-//# sourceMappingURL=insightsShared-BaWWUCZe.js.map
