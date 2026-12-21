@@ -61,6 +61,8 @@
     <p>Your notes are stored <strong>on your device</strong> and, if you enable iCloud, backed up to <strong>your personal iCloud account</strong>.</p>
     <p>When you are signed in, your notes, your study pages with their pictures, the screens from your meetings, and if you turn it on your calendar and reminders, are also stored in your account on our servers, run by Supabase in Tokyo, Japan, so they are the same on every device you sign in on. They are encrypted in storage and in transit, and only your account can open them in NotoMix. When you delete a note, it is deleted from our servers too. Deleting your account deletes everything kept in it, from our servers within 30 days.</p>
 
+    <p><strong>Emails you send to NotoMix.</strong> If you make a NotoMix email address (it ends in @in.notomix.app), emails sent to it pass through Cloudflare Email Routing to our servers. We keep the sender's address, the subject and the text of each email so you can turn it into actions, and never its attachments. Only your account can see them. When you let an email go, we delete it at once. We delete an email 7 days after you turn it into actions, and 30 days after it arrived if you do nothing with it. Making a new address stops the old one working. Deleting your account deletes your address and every email kept for it.</p>
+
     <h2>How your recordings are processed</h2>
     <p>To transcribe and organize your notes, NotoMix uses on-device speech recognition (Apple’s Speech framework) and Google’s Gemini AI models, which we access through secure Supabase Edge Functions. When you record a note or ask a question in “Ask Your Notes,” the relevant audio and/or note text is sent to Google’s Gemini API solely to generate your transcript, summary, actions, and answers. This content is processed to provide the feature and is not used by us to build advertising profiles or sold to third parties.</p>
     <p><strong>Meetings and lectures.</strong> Meetings, and lectures when they are available, are transcribed by AssemblyAI, a speech to text service, in parts of about ten minutes, with Google’s Gemini as the backup. AssemblyAI receives the audio of each part and returns the words and who spoke. As soon as your phone has the words, and at the latest about a day later, we ask AssemblyAI to delete that audio and its transcript. To spell names right, the names of the people in your notes and any names or words you add on the meeting screen are sent with the audio to AssemblyAI and with the words to Gemini, and are handled like the rest of the recording. We do not sell your recordings, and AssemblyAI handles them under its own <a href="https://www.assemblyai.com/legal/privacy-policy">privacy policy</a>.</p>
@@ -106,6 +108,7 @@
       <li><strong>Meta Platforms</strong> (Facebook and Instagram), measuring our ads.</li>
       <li><strong>Paddle</strong>, checkout, payments, receipts and refunds for plans bought on the web.</li>
       <li><strong>Resend</strong>, the trial reminder email for plans bought on the web.</li>
+      <li><strong>Cloudflare</strong>, receiving the emails you send to your NotoMix email address and passing them to our server. It does not keep them.</li>
     </ul>
     <p>Each provider may use your information only to provide its service to us, under terms that require the same or equal protection as this policy. We do not sell your personal information.</p>
 
@@ -139,7 +142,7 @@
     <p>Email <a href="mailto:support@notomix.app">support@notomix.app</a> for any of these. We answer within 30 days and never treat you differently for using your rights. If you live in California, these include the rights the California Consumer Privacy Act gives you.</p>
 
     <h2>Information sent to other countries</h2>
-    <p>Our server and the notes in your account are in Japan (Supabase, Tokyo). Some providers above, such as Google, Meta, AssemblyAI, Paddle and Resend, process information in the United States and other countries. When information leaves your country, it is protected by those providers' data protection terms, including the European Commission's standard contractual clauses where the law requires them.</p>
+    <p>Our server and the notes in your account are in Japan (Supabase, Tokyo). Some providers above, such as Google, Meta, AssemblyAI, Paddle, Resend and Cloudflare, process information in the United States and other countries. When information leaves your country, it is protected by those providers' data protection terms, including the European Commission's standard contractual clauses where the law requires them.</p>
 
     <h2>Security</h2>
     <p>Your information is encrypted in transit and in storage. The notes, study pages and pictures in your account can be opened only with your own sign in, and the pictures are kept in private storage with no public link. No system is perfectly secure, so please keep your sign in safe and tell us at once if you think it has been misused.</p>
