@@ -1,0 +1,2 @@
+import{B as r,au as o}from"./index-DCHIhNt-.js";const u=t=>(t.kind==="meeting"?"/meetings/":t.kind==="lecture"?"/lectures/":"/notes/")+t.id;function i(t,e,s,n){if(r(t,e))return n.today;const a=new Date(e);return a.setDate(a.getDate()-1),r(t,a)?n.yesterday:o(t,s)}const y=(t,e)=>new Intl.DateTimeFormat(e==="ar"?"ar-u-nu-latn":"en-GB-u-nu-latn",{day:"numeric",month:"short",numberingSystem:"latn"}).format(t);export{i as d,u as n,y as s};
+//# sourceMappingURL=insightsShared-Dt-DEuJd.js.map
