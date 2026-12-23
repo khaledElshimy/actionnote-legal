@@ -304,6 +304,20 @@ tr.zero td{color:var(--dim)}
   <div class="card tw"><h3>Where they left <span class="src">last screen before 30 minutes away</span></h3><table id="iosLeaves"></table></div>
   <div class="card tw"><h3>Builds sending these</h3><table id="iosVersions"></table></div>
  </div>
+ <h2 class="ios-h">Onboarding on the iPhone</h2><div class="sub ios-s">App Store only, from the build with the new onboarding</div>
+ <div class="card" id="onbNone" hidden><span class=sub>Nothing yet. Steps start once people have the build with the new onboarding.</span></div>
+ <div class="grid" id="onbKpis"></div>
+ <div class="card tw"><h3>Step by step <span class="src">people who saw it, middle time on it, back taps, left the app there</span></h3><table id="onbSteps"></table></div>
+ <div class="two">
+  <div class="card tw"><h3>Try voice versions <span class="src">started and finished</span></h3><table id="onbVariants"></table></div>
+  <div class="card tw"><h3>Their plan <span class="src">what fit them, what they picked</span></h3><table id="onbPlans"></table></div>
+ </div>
+ <h2 class="ios-h">The paywall on the iPhone</h2><div class="sub ios-s">App Store only. Doors count every paywall; pages start with the build with the new paywall</div>
+ <div class="card tw"><h3>By door <span class="src">where it was opened from</span></h3><table id="msDoors"></table></div>
+ <div class="card tw"><h3>By page <span class="src">student, professional, planner and the rest</span></h3><table id="msPages"></table></div>
+ <h2 class="ios-h">What features did</h2><div class="sub ios-s">App Store only, from the build after 2.3.1</div>
+ <div class="card" id="featNone" hidden><span class=sub>Nothing yet.</span></div>
+ <div class="card tw"><h3>Feature outcomes <span class="src">feature, then what happened</span></h3><table id="featOut"></table></div>
 </section>
 
 <!-- MONEY -->
@@ -664,6 +678,7 @@ drawPaywall();
 drawTrials(chart,cname);
 drawWeb(chart);
 drawIosUi();
+drawMeasure();
 $('asRev').innerHTML=RV.length?RV.map(r=>'<div class=fb><div class=sub>'+esc(r.ts)+' · '+esc(r.territory||'')+' · <span class=stars>'+'★'.repeat(r.rating||0)+'</span></div><div class=m><b>'+esc(r.title||'')+'</b> '+esc(r.body||'')+'</div></div>').join(''):'<span class=sub>No written reviews yet</span>';
 $('nFb').textContent=FB.length+RV.length; $('nFb').hidden=!(FB.length+RV.length);
 
@@ -905,6 +920,20 @@ function device(d){d=String(d||'');if(d.startsWith('web.')){const [,b,o]=d.split
 const WEBN={app_opened:'Opened NotoMix',screen_viewed:'Opened a screen',ui_tap:'Tapped',client_error:'Page error',sign_in_completed:'Signed in',paywall_shown:'Saw Pro or the trial offer',plan_selected:'Chose a plan',purchase_started:'Opened the checkout',purchase_succeeded:'Paid',purchase_cancelled:'Closed the checkout',purchase_failed:'Payment failed',recording_started:'Started recording',recording_completed:'Finished recording',recording_discarded:'Threw a recording away',recording_start_failed:'Could not start the mic',action_ticked:'Ticked an action',note_shared:'Shared a note',app_first_open:'Opened NotoMix for the first time'};
 const evName=e=>WEBN[e]||NAMES[e]||(String(e).startsWith('ai.')?'AI: '+String(e).slice(3):String(e).replace(/_/g,' '));
 const screenName=s=>String(s||'').replace(/\./g,' › ')||'home';
+const ONB_STEP={hi:'Hello',name:'Name',fills:'What fills the day',help:'What to help with',way:'How they capture',routine:'Routine',keep:'What to keep',prayer:'Prayer times',style:'Planning style',remind:'Reminders',voice:'Try voice',setup:'Setup ready',day:'Their day',promises:'Trial promises',paywall:'Paywall'};
+const FEAT={ask:'Ask',note_ask:'Ask about a note',explain_back:'Explain it back',explain_lost:'Explained another way',make_study:'Make study',explain_in:'Explain in another language',flashcards:'Flashcards',quiz:'Quiz',calendar_sync:'Calendar sync',notes_sync:'Notes sync',notes_search:'Notes search'};
+function drawMeasure(){const M=D.measure||{},O=M.onboarding||{};
+ $('onbNone').hidden=!!O.started;
+ $('onbKpis').innerHTML=O.started?stat('Started',O.started,'saw the first step')+stat('Finished',O.completed||0,pct(O.completed||0,O.started)+' of starters')+stat('Middle time',O.median_total_s!=null?Math.round(O.median_total_s/6)/10+' min':'','start to finish'):'';
+ const first=Math.max(1,((O.steps||[])[0]||{}).people||0);
+ table('onbSteps',['Step','People','Kept','Middle time','Back','Left the app'],(O.steps||[]).map(x=>[esc(x.pos+' '+(ONB_STEP[x.step]||x.step)),x.people,pct(x.people,first),x.median_s!=null?x.median_s+' s':'',x.backs,x.left_app]),[0],20);
+ table('onbVariants',['Version','Started','Finished','Rate'],(O.variants||[]).map(x=>[esc(x.variant),x.started,x.completed,pct(x.completed,x.started)]),[0],6);
+ table('onbPlans',['What','People'],[...(O.plan_fit||[]).map(x=>['Fit '+esc(String(x.fit).replace('.',' · ')),x.n]),...(O.plan_pick||[]).map(x=>['Picked '+esc(String(x.pick).replace('.',' · ')),x.n])],[0],12);
+ table('msDoors',['Door','Saw it','Tapped the button','Rate','Left the app','After'],(M.paywall_doors||[]).map(x=>[esc(String(x.door).replace(/_/g,' ')),x.views,x.cta,pct(x.cta,x.views),x.left_app,x.left_after_s!=null?x.left_after_s+' s':'']),[0],15);
+ table('msPages',['Page','Example played','Played to the end','Replayed','Changed plan','Changed period','Compared plans','Tapped the button'],(M.paywall_pages||[]).map(x=>[esc(x.persona),x.demo,x.demo_done,x.replayed,x.switched_plan,x.switched_period,x.compared,x.cta]),[0],10);
+ const F=M.features||[];$('featNone').hidden=F.length>0;
+ table('featOut',['Feature','What happened','Times','People'],F.map(x=>[esc(FEAT[x.feature]||String(x.feature).replace(/_/g,' ')),esc(String(x.what).replace(/_/g,' ')),x.n,x.people]),[0,1],25);
+}
 function drawIosUi(){const U=D.ios_ui||{},K=U.kpis||{};
  $('iosNone').hidden=!!K.people;
  $('iosKpis').innerHTML=K.people?stat('People',K.people,'sent screens or taps')+stat('Screens seen',K.views||0,(K.screens||0)+' different screens')+stat('Taps',K.taps||0,K.people?Math.round((K.taps||0)/K.people)+' per person':'')+stat('First one',U.first?esc(day(U.first)):'',U.first?esc(new Date(U.first).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})):''):'';
