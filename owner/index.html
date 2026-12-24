@@ -187,6 +187,10 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
    <div class="card"><h3>iPhone first run <span class="q">people who first opened the app in this period</span></h3><div class="fun" id="funFirstRun"></div><div class="sub" id="frLine"></div></div>
    <div class="card"><h3>Website onboarding <span class="q">step by step, and how many left on each</span></h3><div class="fun" id="funWebOnb"></div><div class="sub" id="woLine"></div></div>
   </div>
+  <div class="grid2">
+   <div class="card"><h3>Your first note, iPhone <span class="q">people who saw the step: one free note before the paywall</span></h3><div class="fun" id="funFirstI"></div><div class="sub" id="fnILine"></div></div>
+   <div class="card"><h3>Your first note, website <span class="q">visitors before signing in</span></h3><div class="fun" id="funFirstW"></div><div class="sub" id="fnWLine"></div></div>
+  </div>
   <div class="card"><h3>What they told the web onboarding <span class="q">people who answered each question</span></h3><div class="tw"><table id="tOnbAns"></table></div></div>
   <div class="grid2">
    <div class="card"><h3>Paywall on iPhone <span class="q">people in this period</span></h3><div class="fun" id="funBPayI"></div><div class="sub" id="bPayILine"></div></div>
@@ -408,7 +412,17 @@ function buyerSugs(add){const B=D.buyers;if(!B)return;const S=B.summary||{},J=B.
  const P=(B.paywall||{}).channels||[],I=P.find(c=>c.ch==='appstore');
  if(I&&num(I.started_buying)>=5){const closed=num(I.closed_sheet);if(closed/num(I.started_buying)>=0.5)add('buyers','amber',55,closed+' of '+I.started_buying+' who opened Apple\'s sheet closed it','They tapped the button on the paywall and then backed out of Apple\'s purchase sheet.','On the paywall, say clearly what happens today and when the first charge comes, so Apple\'s sheet holds no surprise.','buyers')}
  const W=P.find(c=>c.ch==='web');if(W&&num(W.failed))add('buyers','amber',44,ppl(W.failed)+' had a failed payment on the web','Paddle refused the payment or the checkout.','Open the people under Buyers or People and check the error Paddle gave.','buyers')}
-function drawBuyers(){const B=D.buyers;
+// Your first note (first win, 24 Dec 2026): view, started, organized, reminder, trial.
+function drawFirstNote(){const L=D.first_note;
+ [['funFirstI','fnILine','iphone'],['funFirstW','fnWLine','web']].forEach(([f,l,pf])=>{const e=$(f);if(!e)return;
+  if(!L){e.innerHTML='<div class=empty>Not live yet: this part needs the first note data on the server.</div>';$(l).textContent='';return}
+  const R=L.find(x=>x.platform===pf);
+  if(!R){e.innerHTML='<div class=empty>Nobody has seen this step yet in this period.</div>';$(l).textContent='';return}
+  funnel(f,[['Saw the step',R.viewed],['Started a note',R.started,'#A78BFA'],['Got it organized',R.organized,'#6AA8FF'],pf==='iphone'?['Set a first reminder',R.reminder,'#6AA8FF']:null,['Started a trial',R.trial,'#4ADE80']].filter(Boolean));
+  $(l).textContent=fmt(R.voice)+' talked, '+fmt(R.typed)+' typed · '+fmt(R.skipped)+' skipped'+(num(R.used)?' · '+R.used+' had used their free note':'')+(num(R.failed)?' · '+R.failed+' failed':'')+(R.median_secs!=null?' · middle time to organized '+R.median_secs+' s':'')+' · trials after an organized note '+fmt(R.trial_after_organized)+', without one '+fmt(R.trial_without_note)+(pf==='iphone'&&num(R.brief_yes)?' · '+R.brief_yes+' said yes to the morning plan':'');
+ });
+}
+function drawBuyers(){drawFirstNote();const B=D.buyers;
  if(!B){['bList','tApple','tProfile','funFirstRun','funWebOnb','tOnbAns','funBPayI','funBPayW','tBDoors'].forEach(id=>{const e=$(id);if(e)e.innerHTML='<div class=empty>Not live yet: this part needs the Buyers data on the server.</div>'});$('kBuyers').innerHTML='';return}
  const S=B.summary||{},J=B.journeys||[],C=B.checks||{};
  const missing=J.filter(j=>j.source==='iphone'&&!j.apple_confirmed&&Date.now()-new Date(j.started_at)>3600e3);
