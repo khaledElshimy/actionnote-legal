@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<meta name="referrer" content="no-referrer" />
+<title>NotoMix</title>
+<!-- Google and Microsoft send people back here after they link a calendar
+     (Google only allows redirect domains NotoMix owns). The answer goes
+     straight on to the server's calendar-link callback, which swaps the code,
+     then opens notomix.app/connections. Nothing is read or kept here. -->
+<script>
+  (function () {
+    var q = location.search;
+    if (!q || q.indexOf('state=') < 0) { location.replace('/connections'); return; }
+    location.replace('https://vsqlyitcuawszzxyeueg.supabase.co/functions/v1/calendar-link/callback' + q);
+  })();
+</script>
+</head>
+<body style="font-family:system-ui,sans-serif;background:#0B1220;color:#E5E7EB;display:grid;place-items:center;min-height:100vh;margin:0">
+<p>Linking your calendar…</p>
+</body>
+</html>
