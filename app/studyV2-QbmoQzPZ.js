@@ -1,2 +1,0 @@
-import{V as u,j as e,a2 as c,a as i,b as l,f as d,ao as m}from"./index-BNc8icqR.js";import{GatePage as p}from"./TrialGate-CpeoEI7e.js";const f=()=>u("study_v2");function o(){const{usage:s}=d();return f()&&m(s)}function j(){return o()?e.jsx(c,{}):null}function L({children:s}){const r=o(),a=i(),{pathname:t}=l(),n=t.replace(/\/$/,"")==="/lectures"||t.startsWith("/lectures/record");return!r||!n?e.jsx(e.Fragment,{children:s}):e.jsx(p,{hook:"lecture",onClose:()=>a("/today",{replace:!0})})}export{L,j as R,f as s};
-//# sourceMappingURL=studyV2-QbmoQzPZ.js.map
