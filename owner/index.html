@@ -85,6 +85,25 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 #gate button{font:inherit;font-weight:700;padding:12px;border-radius:999px;border:0;background:var(--bl);color:#fff;cursor:pointer}
 .busy{opacity:.55;pointer-events:none}
 @media(max-width:560px){.fr{grid-template-columns:110px 1fr 52px}.kpi .v{font-size:24px}}
+/* Buyers (24 Dec 2026) */
+.jl{display:flex;flex-direction:column;gap:10px}
+.jr{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.jr .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.jr .id{font:700 14px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.5px}
+.jr .ln{font-size:13px;color:var(--mut)}.jr .ln b{color:var(--fg);font-weight:600}
+.st{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800}
+.st.run{background:#3D63EA33;color:var(--bl2)}.st.off{background:#F59E0B26;color:var(--am)}.st.paid{background:#4ADE8026;color:var(--gr)}
+.st.lost{background:#F8717126;color:var(--rd)}.st.unk{background:#64708A33;color:var(--mut)}
+.trk{display:grid;grid-template-columns:auto 1fr auto 1fr auto;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+.trk .dot{width:10px;height:10px;border-radius:50%;background:var(--bl2);justify-self:center}
+.trk .dot.off{background:var(--am)}.trk .dot.paid{background:var(--gr)}.trk .dot.lost{background:var(--rd)}.trk .dot.no{background:transparent;border:2px dashed var(--line)}
+.trk .bar{height:2px;background:var(--line)}
+.trk .lab{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;min-width:84px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--mut);cursor:pointer}
+.tabs button.on{background:var(--bl);border-color:var(--bl);color:#fff}
+.pb{display:flex;align-items:center;gap:8px}.pb i{display:block;height:8px;border-radius:4px;background:var(--bl2);min-width:2px}
+.warn{background:#F59E0B1A;border:1px solid #F59E0B55;border-radius:12px;padding:10px 12px;font-size:13px}
 </style></head><body>
 <form id="gate" hidden><h1>NotoMix numbers</h1><div class="sub">Owner only. The password stays on this device.</div>
 <input id="pw" type="password" autocomplete="current-password" placeholder="Password"><button>Open</button><div id="msg" class="sub"></div></form>
@@ -102,7 +121,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
  </div>
  <nav><div class="in" id="nav">
   <a href="#today">Today <span class="n" id="nToday" hidden></span></a>
-  <a href="#growth">Growth</a><a href="#money">Money</a><a href="#product">Product</a>
+  <a href="#growth">Growth</a><a href="#money">Money</a><a href="#buyers">Buyers <span class="n" id="nBuyers" hidden></span></a><a href="#product">Product</a>
   <a href="#health">Health <span class="n r" id="nHealth" hidden></span></a><a href="#people">People</a>
  </div></nav>
 
@@ -152,6 +171,30 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
  </section>
 
  <!-- PRODUCT -->
+ <!-- BUYERS -->
+ <section id="s-buyers" hidden>
+  <div><h2>Buyers</h2><div class="sub">Who starts a trial, what they did, who stops and why. Every trial is one line below, iPhone and web together.</div></div>
+  <div class="sugs" id="sugBuyers"></div>
+  <div class="warn" id="bWarn" hidden></div>
+  <div class="kpis" id="kBuyers"></div>
+  <div class="card"><h3>Every trial and purchase <span class="q">newest first, since 6 Dec, the same in every period</span></h3><div class="jl" id="bList"></div></div>
+  <div class="grid2">
+   <div class="card"><h3>Why they stopped <span class="q">their own answer first, else what Apple or Paddle says</span></h3><div class="ch short"><canvas id="cReasons"></canvas></div><div class="sub" id="reasonLine"></div></div>
+   <div class="card"><h3>What Apple reports <span class="q">Apple's subscription events, a day or two late, no names</span></h3><div class="tw"><table id="tApple"></table></div></div>
+  </div>
+  <div class="card"><h3>Who buys <span class="q">new people in this period: everyone, who saw the paywall, who started a trial, who paid</span></h3><div class="tabs" id="bDims"></div><div class="tw"><table id="tProfile"></table></div><div class="sub" id="profLine"></div></div>
+  <div class="grid2">
+   <div class="card"><h3>iPhone first run <span class="q">people who first opened the app in this period</span></h3><div class="fun" id="funFirstRun"></div><div class="sub" id="frLine"></div></div>
+   <div class="card"><h3>Website onboarding <span class="q">step by step, and how many left on each</span></h3><div class="fun" id="funWebOnb"></div><div class="sub" id="woLine"></div></div>
+  </div>
+  <div class="card"><h3>What they told the web onboarding <span class="q">people who answered each question</span></h3><div class="tw"><table id="tOnbAns"></table></div></div>
+  <div class="grid2">
+   <div class="card"><h3>Paywall on iPhone <span class="q">people in this period</span></h3><div class="fun" id="funBPayI"></div><div class="sub" id="bPayILine"></div></div>
+   <div class="card"><h3>Paywall on the web <span class="q">people in this period</span></h3><div class="fun" id="funBPayW"></div><div class="sub" id="bPayWLine"></div></div>
+  </div>
+  <div class="card"><h3>Which paywall sells <span class="q">where they saw it, and what came after</span></h3><div class="tw"><table id="tBDoors"></table></div></div>
+ </section>
+
  <section id="s-product" hidden>
   <div><h2>Product</h2><div class="sub">What people do once they are in.</div></div>
   <div class="sugs" id="sugProduct"></div>
@@ -200,7 +243,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 // page keeps no data. Every area answers: what happened, is it good, what next.
 const FN='https://vsqlyitcuawszzxyeueg.supabase.co/functions/v1/owner-dashboard';
 const PER={'24h':'Last 24 hours','7d':'Last 7 days','30d':'Last 30 days','since2':'Since 2.0 (8 Nov)'};
-const AREAS=['today','growth','money','product','health','people'];
+const AREAS=['today','growth','money','buyers','product','health','people'];
 let D=null,win='30d',loadedAt=0;const CH={};
 const $=id=>document.getElementById(id);
 const store={get:(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
@@ -333,7 +376,102 @@ function suggestions(){const f=facts(),out=[],add=(area,sev,score,title,why,todo
   if(a.kind==='mic_denied'&&num(a.people)>=3)add('product','amber',42,ppl(a.people)+' said no to the microphone','Without the mic, voice notes cannot work for them.','Ask for the mic only after showing what a voice note does, and offer typing instead.')});
  // AI cost
  if(num(f.k.active)>=20){const per=num(f.k.ai_cost_usd)/num(f.k.active);if(per>0.25)add('health','amber',36,'AI costs '+usd(per)+' per active person','Total '+usd(f.k.ai_cost_usd)+' for '+ppl(f.k.active)+'.','Check which function costs most under Server, and whether free people use it.')}
+ buyerSugs(add);
  return out.sort((a,b)=>b.score-a.score)}
+
+
+// ---------- Buyers (24 Dec 2026)
+const DEV={'iPhone12,1':'iPhone 11','iPhone12,3':'iPhone 11 Pro','iPhone12,5':'iPhone 11 Pro Max','iPhone12,8':'iPhone SE (2nd gen)','iPhone13,1':'iPhone 12 mini','iPhone13,2':'iPhone 12','iPhone13,3':'iPhone 12 Pro','iPhone13,4':'iPhone 12 Pro Max','iPhone14,4':'iPhone 13 mini','iPhone14,5':'iPhone 13','iPhone14,2':'iPhone 13 Pro','iPhone14,3':'iPhone 13 Pro Max','iPhone14,6':'iPhone SE (3rd gen)','iPhone14,7':'iPhone 14','iPhone14,8':'iPhone 14 Plus','iPhone15,2':'iPhone 14 Pro','iPhone15,3':'iPhone 14 Pro Max','iPhone15,4':'iPhone 15','iPhone15,5':'iPhone 15 Plus','iPhone16,1':'iPhone 15 Pro','iPhone16,2':'iPhone 15 Pro Max','iPhone17,1':'iPhone 16 Pro','iPhone17,2':'iPhone 16 Pro Max','iPhone17,3':'iPhone 16','iPhone17,4':'iPhone 16 Plus','iPhone17,5':'iPhone 16e','iPhone18,1':'iPhone 17 Pro','iPhone18,2':'iPhone 17 Pro Max','iPhone18,3':'iPhone 17','iPhone18,4':'iPhone Air'};
+const devName=d=>{if(!d||d==='?')return'unknown';if(DEV[d])return DEV[d];if(/^iPad/.test(d))return'iPad ('+d+')';const m=/^web\.([a-z]+)\.([a-z]+)/.exec(d);if(m)return'Web, '+m[1][0].toUpperCase()+m[1].slice(1)+' on '+({mac:'Mac',windows:'Windows',iphone:'iPhone',android:'Android',ipad:'iPad',linux:'Linux'}[m[2]]||m[2]);return d};
+const LANGN={ar:'Arabic',en:'English',fr:'French',es:'Spanish',de:'German',tr:'Turkish',ru:'Russian'};
+const A3={SAU:'SA',EGY:'EG',ARE:'AE',USA:'US',KAZ:'KZ',UZB:'UZ',QAT:'QA',KWT:'KW',FRA:'FR',IND:'IN',CZE:'CZ',GBR:'GB',DEU:'DE',JOR:'JO',BHR:'BH',OMN:'OM'};
+const ctry=c=>{if(!c||c==='?')return'unknown';const k=A3[c]||c;return COUNTRY[k]||k};
+const PICKN={day:'Plan my day',work:'Work',home:'Home and family',study:'Study',meetings:'Meetings',all:'Everything',skip:'Skipped the question'};
+const ANSN={work:'Work',business:'Business',family:'Family',health:'Health',sports:'Sports',personal:'Personal',home:'Home',study:'Study',none:'None of these',planDay:'Plan the day',promises:'Keep promises',ideas:'Keep ideas',meetings:'Meetings',forgetPromises:'Forgets promises',scattered:'Notes are scattered',dayChanges:'The day keeps changing',prioritize:'Hard to prioritize',balanced:'Balanced',flexible:'Flexible',structured:'Structured',prayer:'Prayer',exercise:'Exercise',meals:'Meals',keepOpen:'Keep prayer times open',off:'Off',sun:'Sunday',mon:'Monday',sat:'Saturday',askEachTime:'Ask each time',before10:'10 minutes before'};
+const QN={lifeAreas:'Life areas',goals:'What to help with',obstacles:'What gets in the way',planningStyle:'Planning style',protectedTime:'Time to keep',prayer:'Prayer times',weekStart:'Week starts on',reminderDefault:'Reminders'};
+const ansName=a=>ANSN[a]||(/^\d+$/.test(a)?a+' min':a);
+const WEBDOOR={'trial.talk':'Talk (voice note)','trial.type':'Typed note','trial.file':'Upload a file','trial.ask':'Ask','trial.meeting':'Meeting','trial.lecture':'Lecture','trial.study':'Study','plans.page':'Plans page','plans.money':'Money','plans.search':'Search','plans.ideas':'Ideas','plans.calendar':'Calendar','onboarding':'End of onboarding'};
+const bDoor=(d,ch)=>{if(!d)return'unknown';if(ch==='web'||/^(trial|plans)\./.test(d))return'Web: '+(WEBDOOR[d]||d);if(d==='upgrade')return'End of the first run (or the Pro offer)';return doorName(d)};
+const REASONN={too_expensive:'Too expensive',not_using:'Did not use it enough',missing_feature:'Missing something they need',other_app:'Uses another app',just_trying:'Was only trying it',not_working:'Something did not work',other:'Something else',stopped_themselves:'Turned renewal off (no reason given)',payment_failed:'Payment failed',price_increase:'Did not accept a price rise',not_for_sale:'Plan no longer sold'};
+const PLANN={pro:'Pro',lite:'Lite',proplus:'Pro+'};
+const dt=t=>t?new Date(t).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Dubai'}):'';
+const dd=t=>t?new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'Asia/Dubai'}):'';
+const durH=h=>{if(h==null)return'';h=num(h);return h<1?Math.max(1,Math.round(h*60))+' min':h<48?Math.round(h)+' h':Math.round(h/24)+' days'};
+const STATE={running:['run','Trial running'],renewal_off:['off','Renewal off, trial still running'],paid:['paid','Paying'],ended_unpaid:['lost','Ended without paying'],unknown:['unk','Trial over, no word from Apple yet'],refunded:['lost','Refunded'],payment_failing:['off','Payment failing'],stopped_after_paying:['lost','Stopped after paying']};
+let BDIM='country';
+function buyerSugs(add){const B=D.buyers;if(!B)return;const S=B.summary||{},J=B.journeys||[],C=B.checks||{};
+ if(num(C.apple_missing))add('buyers','amber',62,'Apple has not told the server about '+(num(C.apple_missing)===1?'1 trial':num(C.apple_missing)+' trials'),'The app says the trial started, but no App Store notification arrived, so the server cannot see if they pay.','Check App Store Connect, App Store Server Notifications: the history shows whether Apple sent it and what came back.','buyers');
+ const offs=J.filter(j=>j.off_after_h!=null),fast=offs.filter(j=>num(j.off_after_h)<1);
+ if(fast.length)add('buyers','blue',46,fast.length+' of '+offs.length+' who turned renewal off did it within the first hour','People often switch renewal off right after starting so they are not charged by surprise. They can still pay before the trial ends.','Make the first day count: the Day 2 reminder, one useful note on day 1, and a clear "keep Pro" button on the last day.','buyers');
+ const lost=J.filter(j=>j.state==='ended_unpaid'),idle=lost.filter(j=>!num(j.notes)&&!num(j.actions));
+ if(idle.length)add('buyers','amber',50,idle.length+' of '+lost.length+' trials that ended unpaid made nothing after the trial started','They started the trial and did not make a note or an action during it.','Right after the trial starts, open a first note with an example of what to say.','buyers');
+ const P=(B.paywall||{}).channels||[],I=P.find(c=>c.ch==='appstore');
+ if(I&&num(I.started_buying)>=5){const closed=num(I.closed_sheet);if(closed/num(I.started_buying)>=0.5)add('buyers','amber',55,closed+' of '+I.started_buying+' who opened Apple\'s sheet closed it','They tapped the button on the paywall and then backed out of Apple\'s purchase sheet.','On the paywall, say clearly what happens today and when the first charge comes, so Apple\'s sheet holds no surprise.','buyers')}
+ const W=P.find(c=>c.ch==='web');if(W&&num(W.failed))add('buyers','amber',44,ppl(W.failed)+' had a failed payment on the web','Paddle refused the payment or the checkout.','Open the people under Buyers or People and check the error Paddle gave.','buyers')}
+function drawBuyers(){const B=D.buyers;
+ if(!B){['bList','tApple','tProfile','funFirstRun','funWebOnb','tOnbAns','funBPayI','funBPayW','tBDoors'].forEach(id=>{const e=$(id);if(e)e.innerHTML='<div class=empty>Not live yet: this part needs the Buyers data on the server.</div>'});$('kBuyers').innerHTML='';return}
+ const S=B.summary||{},J=B.journeys||[],C=B.checks||{};
+ const missing=J.filter(j=>j.source==='iphone'&&!j.apple_confirmed&&Date.now()-new Date(j.started_at)>3600e3);
+ $('bWarn').hidden=!missing.length;$('bWarn').innerHTML=missing.length?'<b>Data gap:</b> Apple has not sent the server a notification for '+missing.map(j=>'<b>'+esc(j.person)+'</b> ('+dd(j.started_at)+')').join(', ')+'. Their line comes from the app\'s own events, so whether they pay shows only once Apple reports it.':'';
+ const ended=num(S.paid)+num(S.ended_unpaid);
+ kpis('kBuyers',[
+  kpi('Trials started',fmt(S.started),num(S.iphone)+' iPhone · '+num(S.web)+' web'+(num(S.bought_no_trial)?' · '+S.bought_no_trial+' bought without a trial':'')),
+  kpi('Running now',fmt(num(S.running)+num(S.renewal_off)),num(S.renewal_off)+' of them with renewal off'),
+  kpi('Paid after the trial',fmt(S.paid),ended?pc(S.paid,ended)+'% of trials that have ended':'no trial has ended yet'),
+  kpi('Ended without paying',fmt(S.ended_unpaid),num(S.unknown)?S.unknown+' more over, waiting for Apple':''),
+  kpi('Turned renewal off',S.median_off_after_h!=null?'after '+durH(S.median_off_after_h):'none',S.median_off_after_h!=null?'middle time after starting · '+num(S.off_first_hour)+' within the first hour':'nobody has turned it off'),
+  kpi('Plans',num(S.pro)+' Pro · '+num(S.lite)+' Lite',num(S.yearly)+' yearly · '+num(S.monthly)+' monthly')]);
+ // every trial, one line each
+ $('bList').innerHTML=J.length?J.map(j=>{const st=STATE[j.state]||['unk',j.state];const web=j.source==='web';
+  const chips=[web?'Web':j.source==='apple'?'Apple only':'iPhone',ctry(j.country),LANGN[j.lang]||j.lang,devName(j.device),j.app_version?(web?'':'app '+String(j.app_version).split(' ')[0]):''].filter(Boolean).map(c=>'<span class=chip>'+esc(c)+'</span>').join('');
+  const plan=(PLANN[j.plan]||j.plan)+' '+(j.period==='other'?'':j.period)+(j.trial?' · '+(j.trial_days||3)+' day trial':' · no trial');
+  const offDot=j.renewal_off_at?'off':'no';const endCls=j.state==='paid'?'paid':(j.state==='ended_unpaid'||j.state==='refunded'||j.state==='stopped_after_paying')?'lost':j.state==='running'||j.state==='renewal_off'?'no':'no';
+  const endLab=j.state==='paid'?'Paid '+dd(j.paid_at||j.ends_at):j.ended_at?'Ended '+dd(j.ended_at):(j.state==='unknown'?'Ended '+dd(j.ends_at):'Ends '+dd(j.ends_at));
+  const track='<div class=trk><div class=lab><span class=dot></span>Started<br>'+esc(dt(j.started_at))+'</div><div class=bar></div>'+
+   '<div class=lab><span class="dot '+offDot+'"></span>'+(j.renewal_off_at?'Renewal off<br>'+durH(j.off_after_h)+' after starting':'Renewal<br>still on')+'</div><div class=bar></div>'+
+   '<div class=lab><span class="dot '+endCls+'"></span>'+esc(endLab)+'</div></div>';
+  const picks=[j.picks?'iPhone first run: '+j.picks.split('.').map(x=>PICKN[x]||x).join(', '):'',j.life_areas?'life areas: '+j.life_areas.split('-').map(ansName).join(', '):'',j.goals?'wants help with: '+j.goals.split('-').map(ansName).join(', '):'',j.plan_fit?'onboarding suggested '+(PLANN[j.plan_fit]||j.plan_fit):''].filter(Boolean).join(' · ');
+  const why=j.answer?'<b>'+esc(REASONN[j.answer]||j.answer)+'</b> (their own answer)':j.reason?esc(REASONN[j.reason]||j.reason):(j.state==='ended_unpaid'?'Not known: Apple says only that the trial ended':'');
+  return '<div class=jr><div class=hd><span class=id>'+esc(j.person||j.account||'?')+'</span><span class="st '+st[0]+'">'+esc(st[1])+'</span><span class=chip>'+esc(plan)+'</span>'+chips+'</div>'+track+
+   '<div class=ln>Came from <b>'+esc(bDoor(j.door,web?'web':'appstore'))+'</b>'+(j.minutes_to_start!=null?', '+(num(j.minutes_to_start)<60?Math.round(num(j.minutes_to_start))+' min':durH(num(j.minutes_to_start)/60))+' after they first opened NotoMix':'')+'</div>'+
+   (picks?'<div class=ln>They said: <b>'+esc(picks)+'</b></div>':'')+
+   '<div class=ln>During the trial: <b>'+num(j.days_opened)+' day'+(num(j.days_opened)===1?'':'s')+' used, '+num(j.notes)+' notes, '+num(j.actions)+' actions, '+num(j.ticks)+' ticked</b> · last seen '+esc(ago(j.last_seen))+'</div>'+
+   (why?'<div class=ln>Why: '+why+'</div>':'')+
+   (j.person?'<div><a href="#people" class=q data-person="'+esc(j.person)+'">Everything they did →</a></div>':'')+'</div>'}).join(''):'<div class=empty>No trial or purchase yet.</div>';
+ // why they stopped
+ const R=(B.reasons||[]).concat((B.loose_answers||[]).map(a=>({reason:a.answer,their_words:true,people:a.people})));
+ if(R.length)hbars('cReasons',R.map(r=>(REASONN[r.reason]||r.reason)+(r.their_words?' (their words)':'')),R.map(r=>num(r.people)),{colors:R.map(r=>r.their_words?'#A78BFA':'#F59E0B')});else{chart('cReasons',{type:'bar',data:{labels:[],datasets:[]}})}
+ $('reasonLine').innerHTML=num(C.answers_total)?num(C.answers_total)+' answers to "What made you stop?" so far.':'Nobody has answered "What made you stop?" yet: the question comes with the next iPhone build and web publish. Until then only Apple\'s and Paddle\'s reason shows.';
+ table('tApple',['Day','What happened','Country','Device','Offer','Reason','Days to cancel'],(B.apple_report||[]).map(r=>[esc(r.day),esc(r.event),esc(ctry(r.country)),esc(r.device||''),esc(r.offer||''),esc(r.reason||''),esc(r.days_before_cancel??'')]),[6]);
+ // who buys
+ const DIMS=[['country','Country'],['language','Language'],['device','Device'],['channel','iPhone or web'],['os','iOS version'],['picks','iPhone: help with'],['life_areas','Web: life areas'],['goals','Web: goals']];
+ const prof=B.profile||[];
+ $('bDims').innerHTML=DIMS.filter(([k])=>prof.some(r=>r.dim===k)).map(([k,l])=>'<button data-bdim="'+k+'" class="'+(k===BDIM?'on':'')+'">'+l+'</button>').join('');
+ const rows=prof.filter(r=>r.dim===BDIM),top=Math.max(1,...rows.map(r=>num(r.everyone))),tot=sum(rows.map(r=>r.everyone));
+ const nm=v=>BDIM==='country'?ctry(v):BDIM==='language'?(LANGN[v]||v):BDIM==='device'?devName(v):BDIM==='channel'?(v==='web'?'Web':'iPhone'):BDIM==='os'?(v==='web'?'Web':v==='?'?'unknown':'iOS '+v):BDIM==='picks'?(PICKN[v]||v):ansName(v);
+ table('tProfile',['','Everyone','Saw the paywall','Started a trial','Paid'],rows.map(r=>[esc(nm(r.value)),'<div class=pb><i style="width:'+Math.round(120*num(r.everyone)/top)+'px"></i>'+fmt(r.everyone)+'</div>',fmt(r.paywall)+' <span class=dim>'+(pc(r.paywall,r.everyone)??0)+'%</span>',num(r.trial)?'<b>'+fmt(r.trial)+'</b> <span class=dim>'+pc(r.trial,r.everyone)+'%</span>':'0',num(r.paid)?'<b>'+fmt(r.paid)+'</b>':'0']),[1,2,3,4]);
+ $('profLine').textContent=['picks','life_areas','goals'].includes(BDIM)?'People can pick more than one, so the rows add up to more than the people.':'Out of '+fmt(tot)+' new people in this period. A trial counts here when the person is new in this period.';
+ // onboarding
+ const O=B.onboarding||{},I=O.iphone||{};
+ funnel('funFirstRun',[['First opened',I.opened],['Tapped Get started',I.get_started,'#A78BFA'],['Made a first action',I.first_action,'#A78BFA'],['Set a first reminder',I.reminder,'#6AA8FF'],['Allowed notifications',I.notifications_on,'#6AA8FF'],['Saw the paywall',I.paywall,'#F59E0B'],['Opened Apple\'s sheet',I.started_buying,'#F472B6'],['Started a trial',I.trial,'#4ADE80']]);
+ $('frLine').textContent=num(I.opened)?num(I.skipped)+' skipped the "help with" question · middle time to a first action '+(I.median_s_to_action!=null?I.median_s_to_action+' s':'unknown')+' · '+num(I.signed_in)+' made an account':'';
+ // One row per screen: the number before a screen moves when a step is on or off (prayer times), so screens are merged and kept in order.
+ const byStep={};(O.web_steps||[]).forEach(x=>{const k=x.step,o=byStep[k]||(byStep[k]={step:k,pos:x.pos,people:0,left:0});o.pos=x.pos<o.pos?x.pos:o.pos;o.people+=num(x.people);o.left+=num(x.left)});
+ const WS=Object.values(byStep).sort((a,b)=>a.pos<b.pos?-1:a.pos>b.pos?1:0);
+ funnel('funWebOnb',WS.map((x,i)=>[onbName(x.step)+(x.left?' · '+x.left+' left':''),x.people,x.left&&x.left/Math.max(1,x.people)>=0.2?'#F87171':i===WS.length-1?'#4ADE80':'#A78BFA']));
+ $('woLine').textContent=num(O.web_started)?fmt(O.web_started)+' started, '+fmt(O.web_completed)+' finished · onboarding suggested '+(O.plan_fit||[]).map(p=>(PLANN[p.plan]||p.plan)+' to '+ppl(p.people)).join(', ')+((O.plan_pick||[]).length?' · picked '+(O.plan_pick||[]).map(p=>(PLANN[p.plan]||p.plan)+' '+p.people).join(', '):''):'';
+ const qs={};(O.web_answers||[]).forEach(a=>{(qs[a.q]=qs[a.q]||[]).push(a)});
+ table('tOnbAns',['Question','What they picked'],Object.entries(qs).map(([q,a])=>[esc(QN[q]||q),a.slice(0,8).map(x=>esc(ansName(x.a))+' <b>'+x.people+'</b>').join(' · ')]));
+ // paywall
+ const P=(B.paywall||{}).channels||[],PI=P.find(c=>c.ch==='appstore')||{},PW=P.find(c=>c.ch==='web')||{};
+ funnel('funBPayI',[['Saw the paywall',PI.saw],['Opened Apple\'s sheet',PI.started_buying,'#F472B6'],['Started a trial',PI.trials,'#4ADE80'],['Bought without a trial',PI.bought,'#4ADE80']]);
+ $('bPayILine').textContent=num(PI.saw)?fmt(PI.picked)+' changed the plan (yearly is picked for them) · '+fmt(PI.closed_paywall)+' closed the paywall · '+fmt(PI.closed_sheet)+' closed Apple\'s sheet'+(num(PI.failed)?' · '+PI.failed+' failed':''):'';
+ funnel('funBPayW',[['Saw the paywall',PW.saw],['Opened Paddle checkout',PW.started_buying,'#F472B6'],['Started a trial',PW.trials,'#4ADE80'],['Bought without a trial',PW.bought,'#4ADE80']]);
+ $('bPayWLine').textContent=num(PW.saw)?fmt(PW.picked)+' changed the plan · '+fmt(PW.closed_sheet)+' closed the checkout · '+fmt(PW.failed)+' had a failed payment':'';
+ table('tBDoors',['Where they saw it','','Saw','Opened checkout','Trials','Bought'],((B.paywall||{}).doors||[]).map(d=>[esc(bDoor(d.door,d.ch)),d.ch==='web'?'Web':'iPhone',fmt(d.saw),fmt(d.started_buying)+' <span class=dim>'+(pc(d.started_buying,d.saw)??0)+'%</span>',num(d.trials)?'<b>'+d.trials+'</b>':'0',num(d.bought)?'<b>'+d.bought+'</b>':'0']),[2,3,4,5]);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bdim]');if(b){BDIM=b.dataset.bdim;drawBuyers();return}
+ const a=e.target.closest('[data-person]');if(a){e.preventDefault();location.hash='#people';setTimeout(()=>person(a.dataset.person),50)}});
 
 const ONBN={hi:'Hello',name:'Name',fills:'What fills the day',help:'What to help with',way:'How they capture',routine:'Routine',keep:'What to keep',prayer:'Prayer times',style:'Planning style',remind:'Reminders',voice:'Try voice',setup:'Setup ready',day:'Their day',promises:'Trial promises',paywall:'Paywall'};
 const onbName=s=>ONBN[s]||s;
@@ -345,8 +483,10 @@ function draw(){
  $('per').textContent=PER[D.window]||'';freshness();
  const all=suggestions(),of=a=>all.filter(s=>s.area===a);
  sugs('sugToday',all.filter(s=>s.sev!=='green').slice(0,4).concat(all.filter(s=>s.sev==='green').slice(0,1)).slice(0,5));
- ['growth','money','product','health','people'].forEach(a=>sugs('sug'+a[0].toUpperCase()+a.slice(1),of(a)));
+ ['growth','money','buyers','product','health','people'].forEach(a=>sugs('sug'+a[0].toUpperCase()+a.slice(1),of(a)));
  const nT=all.filter(s=>s.sev==='red'||s.sev==='amber').length;$('nToday').textContent=nT;$('nToday').hidden=!nT;
+ const nB=of('buyers').filter(s=>s.sev==='red'||s.sev==='amber').length;$('nBuyers').textContent=nB;$('nBuyers').hidden=!nB;
+ try{drawBuyers()}catch(e){console.error(e);$('bList').innerHTML='<div class=empty>This part could not be drawn: '+esc(e.message)+'</div>'}
  const nH=of('health').filter(s=>s.sev==='red').length;$('nHealth').textContent=nH;$('nHealth').hidden=!nH;
  const S=key=>daily.map(x=>num(x[key]));
 
