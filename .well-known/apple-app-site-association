@@ -3,8 +3,18 @@
     "apps": [],
     "details": [
       {
-        "appIDs": ["YVS89VJ7A6.com.actionnote.note"],
-        "components": [{ "/": "/n*" }]
+        "appIDs": [
+          "YVS89VJ7A6.com.actionnote.note"
+        ],
+        "components": [
+          {
+            "/": "/n*"
+          },
+          {
+            "/": "/open*",
+            "comment": "web Account QR signs the app in"
+          }
+        ]
       }
     ]
   }
