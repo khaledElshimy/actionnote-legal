@@ -2,7 +2,9 @@
 // network first (a new release is picked up at once) and fall back to the cached
 // shell; built assets (hashed names) are cache first. Nothing personal is
 // cached here: notes live in IndexedDB, and calls to the server are never cached.
-const CACHE = 'nm-shell-v3';
+// v4 (27 Dec 2026): v3 could keep a 404 for a file a publish removed, and the
+// screen stayed blank; only answers that loaded are kept now.
+const CACHE = 'nm-shell-v4';
 const SHARE = 'nm-share';
 // notomix.app is also the website (privacy, terms, guides, the owner page...):
 // only the app's own addresses are the app, everything else goes to the network untouched.
@@ -27,12 +29,12 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || url.origin !== location.origin) return; // server calls go straight out
   if (req.mode === 'navigate') {
     if (!APP.test(url.pathname)) return;
-    e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put('/index.html', copy)); return res; })
+    e.respondWith(fetch(req).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put('/index.html', copy)); } return res; })
       .catch(() => caches.match('/index.html')));
     return;
   }
   if (url.pathname.startsWith('/app/')) {
-    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; })));
+    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return res; })));
   }
 });
 
