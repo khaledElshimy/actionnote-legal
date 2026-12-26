@@ -215,6 +215,15 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
    <div class="card"><h3>What features did <span class="q">worked or not, from the newest build</span></h3><div class="tw"><table id="tOutcomes"></table></div></div>
    <div class="card"><h3>Most opened screens <span class="q">iPhone, from the newest build</span></h3><div class="ch tall"><canvas id="cScreens"></canvas></div></div>
   </div>
+  <!-- Notes, made to done (26 Dec 2026) -->
+  <div class="grid2">
+   <div class="card"><h3>Notes, made to done, iPhone <span class="q">notes in this period</span></h3><div class="fun" id="funNotesI"></div><div class="sub" id="notesILine"></div></div>
+   <div class="card"><h3>Notes, made to done, website <span class="q">notes in this period</span></h3><div class="fun" id="funNotesW"></div><div class="sub" id="notesWLine"></div></div>
+  </div>
+  <div class="grid2">
+   <div class="card"><h3>Where notes stop <span class="q">made, kept plain, given up, failed, Today, ticked</span></h3><div class="tw"><table id="tNotesWhy"></table></div></div>
+   <div class="card"><h3>Notes by day <span class="q">last 14 days, Dubai time</span></h3><div class="tw"><table id="tNotesDay"></table></div></div>
+  </div>
  </section>
 
  <!-- HEALTH -->
@@ -412,6 +421,22 @@ function buyerSugs(add){const B=D.buyers;if(!B)return;const S=B.summary||{},J=B.
  const P=(B.paywall||{}).channels||[],I=P.find(c=>c.ch==='appstore');
  if(I&&num(I.started_buying)>=5){const closed=num(I.closed_sheet);if(closed/num(I.started_buying)>=0.5)add('buyers','amber',55,closed+' of '+I.started_buying+' who opened Apple\'s sheet closed it','They tapped the button on the paywall and then backed out of Apple\'s purchase sheet.','On the paywall, say clearly what happens today and when the first charge comes, so Apple\'s sheet holds no surprise.','buyers')}
  const W=P.find(c=>c.ch==='web');if(W&&num(W.failed))add('buyers','amber',44,ppl(W.failed)+' had a failed payment on the web','Paddle refused the payment or the checkout.','Open the people under Buyers or People and check the error Paddle gave.','buyers')}
+// Notes, made to done (26 Dec 2026): the nine note events, iPhone and web.
+const NEV={note_created:'Note made',capture_blocked:'Kept plain, no plan',capture_abandoned:'Gave up',note_failed:'Failed',action_timed:'Time set by hand',today_state:'Today held',action_done_source:'Action ticked',reminder_opened:'Reminder opened'};
+const NDET={voice:'Voice',typed:'Typed',photo:'Photo',upload:'Audio file',meeting:'Meeting',lecture:'Lecture',share:'Shared',plus:'Plus',mic:'Mic button',sidebar:'Sidebar',notes:'Notes page',widget:'Widget',siri:'Siri',keyboard:'Keyboard',onboarding:'Onboarding',today:'Today',add:'Add',meeting_page:'Meetings page',lecture_page:'Lectures page',share_target:'Share',other:'Other',add_sheet:'Add sheet',add_panel:'Add panel',recorder:'Recorder',type:'Typing',offline:'Offline',too_short:'Too short',server:'Server',limit:'Limit',timeout:'Timed out',empty:'Nothing said or empty',auth:'Sign in',note:'From a note',manual:'By hand',plan_day:'Plan my day',missed:'Missed actions sheet',reschedule:'Reminder snooze',evening:'Evening line',drag:'Dragged',manual_only:'Only hand typed',from_notes:'From notes',notification:'Notification',in_app:'In the app',none:'None'};
+function nDet(d){return String(d).split('.').map(x=>NDET[x]||x.replace(/_/g,' ')).join(' · ')}
+function drawNotes(){const N=D.notes;
+ const off=msg=>{['funNotesI','funNotesW','tNotesWhy','tNotesDay'].forEach(id=>{const e=$(id);if(e)e.innerHTML='<div class=empty>'+msg+'</div>'});['notesILine','notesWLine'].forEach(id=>{const e=$(id);if(e)e.textContent=''})};
+ if(!N){off('Not live yet: this part needs the notes data on the server.');return}
+ const T=N.totals||[];
+ [['funNotesI','notesILine','iphone'],['funNotesW','notesWLine','web']].forEach(([f,l,pf])=>{const R=T.find(x=>x.platform===pf);
+  if(!R||!num(R.created)&&!num(R.blocked)&&!num(R.abandoned)){$(f).innerHTML='<div class=empty>No notes counted yet in this period'+(pf==='iphone'?' (needs build 51 or later)':'')+'.</div>';$(l).textContent=R?fmt(R.active)+' people opened it':'';return}
+  funnel(f,[['Notes made',R.created],['Organized',R.organized,'#6AA8FF'],['With actions',R.with_actions,'#A78BFA'],['With a time',R.with_times,'#4ADE80']]);
+  $(l).textContent=fmt(R.active)+' people opened it, '+fmt(R.creators)+' made a note · '+fmt(R.actions)+' actions, '+fmt(R.timed_in_notes)+' with a time from the note, '+fmt(R.timed_by_hand)+' times set by hand · kept plain for no plan '+fmt(R.blocked)+' ('+fmt(R.blocked_people)+' people) · gave up '+fmt(R.abandoned)+' · failed '+fmt(R.failed)});
+ const B=(N.breakdown||[]).slice().sort((a,b)=>a.platform===b.platform?(a.event===b.event?num(b.n)-num(a.n):String(a.event).localeCompare(b.event)):a.platform==='iphone'?-1:1);
+ table('tNotesWhy',['Where','What','Detail','Times','People'],B.slice(0,60).map(x=>[x.platform==='web'?'Web':'iPhone',esc(NEV[x.event]||x.event),esc(nDet(x.detail)),fmt(x.n),fmt(x.people)]),[3,4]);
+ table('tNotesDay',['Day','Where','Opened','Notes','Organized','Actions','Kept plain','Failed','Today empty'],(N.daily||[]).slice(0,28).map(x=>[esc(String(x.day).slice(5)),x.platform==='web'?'Web':'iPhone',fmt(x.active),fmt(x.created),fmt(x.organized),fmt(x.actions),fmt(x.blocked),fmt(x.failed),fmt(x.today_empty)]),[2,3,4,5,6,7,8]);
+}
 // Your first note (first win, 24 Dec 2026): view, started, organized, reminder, trial.
 function drawFirstNote(){const L=D.first_note;
  [['funFirstI','fnILine','iphone'],['funFirstW','fnWLine','web']].forEach(([f,l,pf])=>{const e=$(f);if(!e)return;
@@ -501,6 +526,7 @@ function draw(){
  const nT=all.filter(s=>s.sev==='red'||s.sev==='amber').length;$('nToday').textContent=nT;$('nToday').hidden=!nT;
  const nB=of('buyers').filter(s=>s.sev==='red'||s.sev==='amber').length;$('nBuyers').textContent=nB;$('nBuyers').hidden=!nB;
  try{drawBuyers()}catch(e){console.error(e);$('bList').innerHTML='<div class=empty>This part could not be drawn: '+esc(e.message)+'</div>'}
+ try{drawNotes()}catch(e){console.error(e);$('tNotesWhy').innerHTML='<tr><td class=empty>This part could not be drawn: '+esc(e.message)+'</td></tr>'}
  const nH=of('health').filter(s=>s.sev==='red').length;$('nHealth').textContent=nH;$('nHealth').hidden=!nH;
  const S=key=>daily.map(x=>num(x[key]));
 
