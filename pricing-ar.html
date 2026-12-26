@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>الأسعار · NotoMix</title>
-<meta name="description" content="NotoMix Pro بسعر 8.99 دولار في الشهر أو 49.99 دولار في السنة، مع 3 أيام مجانية." />
+<meta name="description" content="NotoMix Lite بسعر 4.99 دولار في الشهر أو 29.99 دولار في السنة، وPro بسعر 8.99 دولار في الشهر أو 49.99 دولار في السنة، وكل منهما يبدأ بـ 3 أيام مجانية." />
 <link rel="alternate" hreflang="en" href="/pricing" />
 <link rel="alternate" hreflang="ar" href="/pricing-ar" />
 <link rel="alternate" hreflang="x-default" href="/pricing" />
@@ -21,6 +21,39 @@
 <link rel="stylesheet" href="/persona.css">
 <style>body,h1,h2,h3,p,li,.updated,.intro{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif!important;letter-spacing:0!important}.legal ul{padding-right:1.2em;padding-left:0}</style>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="d4933bf3-fbb3-4342-a2df-f88abf4e54f3"></script>
+<style>
+.pz{max-width:960px;margin:0 auto;padding:56px 0 0;text-align:center}
+.pz h1{font-family:var(--sora);font-size:48px;line-height:1.1;letter-spacing:-1.4px;font-weight:900}
+.pz .lng{font-size:14px;margin-top:10px}.pz .lng a{color:var(--brand)}
+.pz .lead{color:var(--muted);font-size:18px;max-width:560px;margin:16px auto 0;line-height:1.5}
+.pz .tg{display:inline-flex;gap:4px;margin-top:28px;padding:5px;border-radius:999px;background:var(--ink-3);border:1px solid var(--line)}
+.pz .tg button{font:inherit;font-size:15px;font-weight:800;color:var(--muted);background:none;border:0;border-radius:999px;padding:10px 20px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.pz .tg button[aria-pressed="true"]{background:#3D63EA;color:#fff}
+.pz .tg .save{font-size:12px;font-weight:800;color:#0B2A17;background:var(--ok);border-radius:999px;padding:3px 8px}
+.pz .cards{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:28px;text-align:start}
+.pz .card{position:relative;background:var(--ink-2);border:1px solid var(--line);border-radius:24px;padding:30px 28px 28px;display:flex;flex-direction:column}
+.pz .card.pick{border:2px solid #3D63EA;box-shadow:0 18px 50px rgba(61,99,234,.25)}
+.pz .badge{position:absolute;top:-13px;inset-inline-start:24px;background:#3D63EA;color:#fff;font-size:13px;font-weight:800;border-radius:999px;padding:5px 12px}
+.pz .nm{font-family:var(--sora);font-size:26px;font-weight:900;letter-spacing:-.4px}
+.pz .tl{color:var(--muted);font-size:15px;margin-top:4px}
+.pz .pr{margin-top:22px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pz .pr b{font-family:var(--sora);font-size:46px;font-weight:900;letter-spacing:-1.2px;line-height:1}
+.pz .pr span{color:var(--muted);font-size:16px}
+.pz .ps{color:var(--muted);font-size:14px;margin-top:8px;min-height:20px}
+.pz .go{display:block;text-align:center;margin-top:22px;background:#3D63EA;color:#fff;border-radius:14px;padding:14px 18px;font-size:16px;font-weight:900}
+.pz .card:not(.pick) .go{background:transparent;border:1.5px solid rgba(255,255,255,.28);color:var(--text)}
+.pz .alt{display:block;text-align:center;margin-top:10px;font-size:14px;color:var(--brand)}
+.pz ul.ft{list-style:none;margin:22px 0 0;padding:22px 0 0;border-top:1px solid var(--line)}
+.pz ul.ft li{display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:15px;line-height:1.45;margin:0 0 12px}
+.pz ul.ft li strong{color:var(--text)}
+.pz .ck{flex:none;width:20px;height:20px;margin-top:1px;color:var(--ok)}
+.pz .fine{color:var(--muted);font-size:14px;max-width:640px;margin:24px auto 0;line-height:1.5}
+.pz [data-p]{display:none}
+.pz[data-period="y"] [data-p="y"],.pz[data-period="m"] [data-p="m"]{display:inline}
+.pz[data-period="y"] div[data-p="y"],.pz[data-period="m"] div[data-p="m"]{display:block}
+.legal.after{padding-top:24px}
+@media (max-width:760px){.pz{padding-top:36px}.pz h1{font-size:38px}.pz .cards{grid-template-columns:1fr;gap:26px}.pz .card{padding:28px 22px 24px}.pz .tg button{padding:10px 14px}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -34,45 +67,19 @@
     </div>
   </nav>
 
-  <div class="legal">
+  <section class="pz" id="pz" data-period="y">
     <h1>الأسعار</h1>
-    <p class="updated"><a href="/pricing" lang="en" dir="ltr">Read in English</a></p>
-
-    <p class="intro">في NotoMix خطتان، Lite وPro، وكل منهما تبدأ بـ 3 أيام مجانية. ألغِ قبل نهاية الأيام الثلاثة ولن تدفع شيئًا.</p>
-
-    <div style="background:var(--card,#1E2B4D);border-radius:20px;padding:22px 24px;margin-top:16px">
-      <h2 style="margin-top:0">Lite الشهري</h2>
-      <p><strong style="font-size:28px" dir="ltr">$4.99</strong> في الشهر، بعد 3 أيام مجانية.</p>
+    <p class="lng"><a href="/pricing" lang="en" dir="ltr">Read in English</a></p>
+    <p class="lead">في NotoMix خطتان، Lite وPro، وكل منهما تبدأ بـ 3 أيام مجانية. ألغِ قبل نهاية الأيام الثلاثة ولن تدفع شيئًا.</p>
+    <div class="tg" role="group"><button type="button" data-set="m" aria-pressed="false">شهري</button><button type="button" data-set="y" aria-pressed="true">سنوي <span class="save">وفّر نحو النصف</span></button></div>
+    <div class="cards">
+      <div class="card pick"><div class="badge">ابدأ من هنا</div><div class="nm">Lite</div><div class="tl">لملاحظاتك ومهامك ويومك</div><div class="pr"><b dir="ltr" data-p="y">$29.99</b><b dir="ltr" data-p="m">$4.99</b><span data-p="y">في السنة</span><span data-p="m">في الشهر</span></div><div class="ps"><div data-p="y">نحو <span dir="ltr">$2.50</span> في الشهر، بعد 3 أيام مجانية</div><div data-p="m">بعد 3 أيام مجانية</div></div><a class="go" href="/signin?plan=lite">ابدأ 3 أيام مجانية</a><a class="alt" href="https://apps.apple.com/app/id6789915282">أو ابدأ على iPhone</a><ul class="ft"><li><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>ملاحظات بلا حدود.</strong> تكلّم أو اكتب أو صوّر صفحة أو ارفع تسجيلًا، بأي لغة.</span></li><li><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ملخص ونقاط رئيسية و<strong>مهام بمواعيد وتذكيرات</strong>.</span></li><li><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>المخطط الذكي</strong>، لتخطط يومك وأسبوعك حول مهامك.</span></li><li><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>اسأل ملاحظاتك</strong> كلما أردت.</span></li><li><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>التنقيح والرسائل</strong>، لتحويل الملاحظة إلى نص مرتب أو رسالة.</span></li></ul></div>
+      <div class="card"><div class="nm">Pro</div><div class="tl">كل ما في Lite، مع الاجتماعات والمحاضرات</div><div class="pr"><b dir="ltr" data-p="y">$49.99</b><b dir="ltr" data-p="m">$8.99</b><span data-p="y">في السنة</span><span data-p="m">في الشهر</span></div><div class="ps"><div data-p="y">نحو <span dir="ltr">$4.17</span> في الشهر، بعد 3 أيام مجانية</div><div data-p="m">بعد 3 أيام مجانية</div></div><a class="go" href="/signin?plan=pro">ابدأ 3 أيام مجانية</a><a class="alt" href="https://apps.apple.com/app/id6789915282">أو ابدأ على iPhone</a><ul class="ft"><li><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>كل ما في Lite.</strong></span></li><li><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>اجتماعات مكتوبة لك</strong>: من قال ماذا، والقرارات، والأسئلة المفتوحة.</span></li><li><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>المحاضرات</strong>: ملاحظات دراسة من نفس الدقائق.</span></li></ul></div>
     </div>
-    <div style="background:var(--card,#1E2B4D);border-radius:20px;padding:22px 24px;margin-top:16px">
-      <h2 style="margin-top:0">Lite السنوي</h2>
-      <p><strong style="font-size:28px" dir="ltr">$29.99</strong> في السنة، بعد 3 أيام مجانية.</p>
-    </div>
-    <div style="background:var(--card,#1E2B4D);border-radius:20px;padding:22px 24px;margin-top:16px">
-      <h2 style="margin-top:0">Pro الشهري</h2>
-      <p><strong style="font-size:28px" dir="ltr">$8.99</strong> في الشهر، بعد 3 أيام مجانية.</p>
-    </div>
-    <div style="background:var(--card,#1E2B4D);border-radius:20px;padding:22px 24px;margin-top:16px">
-      <h2 style="margin-top:0">Pro السنوي</h2>
-      <p><strong style="font-size:28px" dir="ltr">$49.99</strong> في السنة، بعد 3 أيام مجانية.</p>
-    </div>
-    <p>الأسعار بالدولار الأمريكي. على الويب ترى السعر بعملتك مع أي ضريبة قبل أن تدفع. وعلى iPhone يحدد App Store السعر في بلدك.</p>
+    <p class="fine">الأسعار بالدولار الأمريكي. على الويب ترى السعر بعملتك مع أي ضريبة قبل أن تدفع. وعلى iPhone يحدد App Store السعر في بلدك.</p>
+  </section>
 
-    <h2>ماذا يشمل Lite</h2>
-    <ul>
-      <li><strong>ملاحظات بلا حدود.</strong> تكلّم أو اكتب أو صوّر صفحة أو ارفع تسجيلًا، بأي لغة، واحصل على ملخص ونقاط رئيسية ومهام بمواعيد وتذكيرات.</li>
-      <li><strong>المخطط الذكي</strong>، لتخطط يومك وأسبوعك حول مهامك.</li>
-      <li><strong>اسأل ملاحظاتك</strong> كلما أردت.</li>
-      <li><strong>التنقيح والرسائل</strong>، لتحويل الملاحظة إلى نص مرتب أو رسالة.</li>
-    </ul>
-
-    <h2>ماذا يضيف Pro</h2>
-    <ul>
-      <li><strong>كل ما في Lite.</strong></li>
-      <li><strong>اجتماعات مكتوبة لك</strong>: من قال ماذا، والقرارات، والأسئلة المفتوحة.</li>
-      <li><strong>المحاضرات</strong>: ملاحظات دراسة من نفس الدقائق.</li>
-    </ul>
-
+  <div class="legal after">
     <h2>كيف تحصل على خطة</h2>
     <ul>
       <li><strong>على الويب:</strong> سجّل الدخول في <a href="/signin">notomix.app</a>، واختر Lite أو Pro، وابدأ أيامك الثلاثة المجانية. تتولى Paddle.com الدفع على الويب، وهي البائع الوسيط والبائع المسجل (Merchant of Record).</li>
@@ -97,5 +104,6 @@
   </footer>
 </div>
 <script src="/assets/social.js"></script>
+<script>(function(){var r=document.getElementById('pz');if(!r)return;r.querySelectorAll('.tg button').forEach(function(b){b.addEventListener('click',function(){r.dataset.period=b.dataset.set;r.querySelectorAll('.tg button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')})})})})();</script>
 </body>
 </html>
