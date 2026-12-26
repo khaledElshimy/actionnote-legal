@@ -197,6 +197,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
    <div class="card"><h3>Paywall on the web <span class="q">people in this period</span></h3><div class="fun" id="funBPayW"></div><div class="sub" id="bPayWLine"></div></div>
   </div>
   <div class="card"><h3>Which paywall sells <span class="q">where they saw it, and what came after</span></h3><div class="tw"><table id="tBDoors"></table></div></div>
+  <!-- Offer emails (26 Dec 2026) -->
+  <div class="card"><h3>Offer emails <span class="q">sent from NotoMix through Resend; opens, bounces and spam reports are in Resend</span></h3><div class="kpis" id="kEmails"></div><div class="tw"><table id="tEmails"></table></div><div class="sub" id="emailsLine"></div></div>
  </section>
 
  <section id="s-product" hidden>
@@ -437,6 +439,18 @@ function drawNotes(){const N=D.notes;
  table('tNotesWhy',['Where','What','Detail','Times','People'],B.slice(0,60).map(x=>[x.platform==='web'?'Web':'iPhone',esc(NEV[x.event]||x.event),esc(nDet(x.detail)),fmt(x.n),fmt(x.people)]),[3,4]);
  table('tNotesDay',['Day','Where','Opened','Notes','Organized','Actions','Kept plain','Failed','Today empty'],(N.daily||[]).slice(0,28).map(x=>[esc(String(x.day).slice(5)),x.platform==='web'?'Web':'iPhone',fmt(x.active),fmt(x.created),fmt(x.organized),fmt(x.actions),fmt(x.blocked),fmt(x.failed),fmt(x.today_empty)]),[2,3,4,5,6,7,8]);
 }
+// Offer emails (26 Dec 2026): what was sent, per group and language, and who unsubscribed.
+const ECAMP={pro_thanks:'Pro: thank you and what is new',came_back_lite:'Trial ended or cancelled: try Lite',never_30:'Never subscribed: 30% off'};
+function drawEmails(){const E=D.emails;
+ if(!E){$('kEmails').innerHTML='';$('tEmails').innerHTML='<tr><td class=empty>Not live yet: this part needs the emails data on the server.</td></tr>';$('emailsLine').textContent='';return}
+ const C=E.campaigns||[],W=E.window||{},O=E.optouts||{};
+ const tot=k=>C.reduce((a,x)=>a+num(x[k]),0);
+ kpis('kEmails',[kpi('Sent, all time',fmt(tot('sent')),fmt(tot('failed'))+' failed'),kpi('Sent this period',fmt(W.sent),fmt(W.failed)+' failed'),kpi('Unsubscribed',fmt(O.total),fmt(W.optouts)+' this period',{}),kpi('Apple hidden addresses',fmt(tot('relay')),'forwarded by Apple')]);
+ const when=t=>t?new Date(t).toLocaleString('en-GB',{timeZone:'Asia/Dubai',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+ if(!C.length){$('tEmails').innerHTML='<tr><td class=empty>No offer emails sent yet.</td></tr>'}
+ else table('tEmails',['Group','Language','Sent','Failed','Apple hidden','Last sent (Dubai)'],C.map(x=>[esc(ECAMP[x.campaign]||x.campaign),x.lang==='ar'?'Arabic':x.lang==='en'?'English':esc(x.lang||'Other'),fmt(x.sent),fmt(x.failed),fmt(x.relay),esc(when(x.last))]),[2,3,4]);
+ const src=O.by_source||{};$('emailsLine').textContent=num(O.total)?'Unsubscribed by: '+Object.keys(src).map(k=>(k==='link'?'the email link':k)+' '+fmt(src[k])).join(', '):'Nobody has unsubscribed.';
+}
 // Your first note (first win, 24 Dec 2026): view, started, organized, reminder, trial.
 function drawFirstNote(){const L=D.first_note;
  [['funFirstI','fnILine','iphone'],['funFirstW','fnWLine','web']].forEach(([f,l,pf])=>{const e=$(f);if(!e)return;
@@ -447,7 +461,7 @@ function drawFirstNote(){const L=D.first_note;
   $(l).textContent=fmt(R.voice)+' talked, '+fmt(R.typed)+' typed · '+fmt(R.skipped)+' skipped'+(num(R.used)?' · '+R.used+' had used their free note':'')+(num(R.failed)?' · '+R.failed+' failed':'')+(R.median_secs!=null?' · middle time to organized '+R.median_secs+' s':'')+' · trials after an organized note '+fmt(R.trial_after_organized)+', without one '+fmt(R.trial_without_note)+(pf==='iphone'&&num(R.brief_yes)?' · '+R.brief_yes+' said yes to the morning plan':'');
  });
 }
-function drawBuyers(){drawFirstNote();const B=D.buyers;
+function drawBuyers(){drawFirstNote();try{drawEmails()}catch(e){console.error(e);$('tEmails').innerHTML='<tr><td class=empty>This part could not be drawn: '+esc(e.message)+'</td></tr>'}const B=D.buyers;
  if(!B){['bList','tApple','tProfile','funFirstRun','funWebOnb','tOnbAns','funBPayI','funBPayW','tBDoors'].forEach(id=>{const e=$(id);if(e)e.innerHTML='<div class=empty>Not live yet: this part needs the Buyers data on the server.</div>'});$('kBuyers').innerHTML='';return}
  const S=B.summary||{},J=B.journeys||[],C=B.checks||{};
  const missing=J.filter(j=>j.source==='iphone'&&!j.apple_confirmed&&Date.now()-new Date(j.started_at)>3600e3);
