@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NotoMix for Slack · NotoMix</title>
+<meta name="description" content="Send any Slack message to NotoMix, or type /notomix and your words. It waits in your NotoMix inbox, ready to turn into actions with dates and reminders." />
+<link rel="canonical" href="https://notomix.app/slack" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<link rel="manifest" href="site.webmanifest" />
+<meta name="theme-color" content="#16213A" />
+<meta property="og:title" content="NotoMix for Slack" />
+<meta property="og:description" content="Send any Slack message to NotoMix and turn it into actions." />
+<meta property="og:image" content="https://notomix.app/assets/slack/slack-1.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="persona.css">
+<style>
+  .nav-cta{background:#3D63EA}
+  .slack-add{align-items:center;color:#000;background:#fff;border:1px solid #ddd;border-radius:6px;display:inline-flex;font-size:17px;font-weight:700;height:52px;justify-content:center;width:240px;margin-top:22px}
+  .legal a.slack-add{color:#1D1C1D;text-decoration:none}
+  .slack-add svg{height:20px;width:20px;margin-right:12px}
+  .slack-add:hover{box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .status{display:none;border-radius:12px;padding:18px 22px;margin-top:24px;font-size:16px;line-height:1.55}
+  .status.show{display:block}
+  .status.ok{background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.45)}
+  .status.no{background:rgba(245,196,81,.12);border:1px solid rgba(245,196,81,.45)}
+  .status b{color:var(--text)}
+  .legal .steps{counter-reset:s;list-style:none;padding:0}
+  .legal .steps li{counter-increment:s;position:relative;padding-left:44px;margin:16px 0}
+  .legal .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:#3D63EA;color:#fff;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center}
+  .legal code{font-family:Menlo,monospace;font-size:14.5px;background:var(--ink-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--text)}
+  .pics{display:grid;gap:18px;margin-top:20px}
+  .pics img{width:100%;border-radius:12px;border:1px solid var(--line)}
+</style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="d4933bf3-fbb3-4342-a2df-f88abf4e54f3"></script>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="index.html"><img src="assets/icon.png" alt="NotoMix" /> NotoMix</a>
+    <div class="nav-links">
+      <a href="/support">Support</a>
+      <a href="/privacy">Privacy</a>
+      <a class="nav-cta" href="/">Open NotoMix</a>
+    </div>
+  </nav>
+
+  <div class="legal">
+    <h1>NotoMix for Slack</h1>
+    <p class="intro">NotoMix turns what you say or write into organized notes and actions with dates and reminders, on iPhone and on the web. With NotoMix for Slack, the things you promise in a conversation don’t get lost in the scroll: send them to NotoMix and turn them into actions when you’re ready.</p>
+
+    <div class="status ok" id="st-installed" role="status"><b>NotoMix is in your Slack workspace.</b> Next, in any channel type <code>/notomix help</code>, or <code>/notomix</code> and your words. The first time, NotoMix gives you a private link to connect your NotoMix account.</div>
+    <div class="status no" id="st-failed" role="status"><b>That didn’t finish.</b> Slack didn’t add NotoMix this time. Please try Add to Slack again, and if it keeps happening, email <a href="mailto:support@notomix.app">support@notomix.app</a>.</div>
+    <div class="status no" id="st-cancelled" role="status"><b>Nothing was added.</b> You cancelled in Slack. You can add NotoMix any time with the button below.</div>
+
+    <a class="slack-add" href="https://vsqlyitcuawszzxyeueg.supabase.co/functions/v1/slack-in/install?from=site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 122.8 122.8" aria-hidden="true"><path d="M25.8 77.6c0 7.1-5.8 12.9-12.9 12.9S0 84.7 0 77.6s5.8-12.9 12.9-12.9h12.9v12.9zm6.5 0c0-7.1 5.8-12.9 12.9-12.9s12.9 5.8 12.9 12.9v32.3c0 7.1-5.8 12.9-12.9 12.9s-12.9-5.8-12.9-12.9V77.6z" fill="#e01e5a"/><path d="M45.2 25.8c-7.1 0-12.9-5.8-12.9-12.9S38.1 0 45.2 0s12.9 5.8 12.9 12.9v12.9H45.2zm0 6.5c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9H12.9C5.8 58.1 0 52.3 0 45.2s5.8-12.9 12.9-12.9h32.3z" fill="#36c5f0"/><path d="M97 45.2c0-7.1 5.8-12.9 12.9-12.9s12.9 5.8 12.9 12.9-5.8 12.9-12.9 12.9H97V45.2zm-6.5 0c0 7.1-5.8 12.9-12.9 12.9s-12.9-5.8-12.9-12.9V12.9C64.7 5.8 70.5 0 77.6 0s12.9 5.8 12.9 12.9v32.3z" fill="#2eb67d"/><path d="M77.6 97c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9-12.9-5.8-12.9-12.9V97h12.9zm0-6.5c-7.1 0-12.9-5.8-12.9-12.9s5.8-12.9 12.9-12.9h32.3c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9H77.6z" fill="#ecb22e"/></svg>Add to Slack</a>
+    <p>You can also add it from NotoMix: <em>Settings → Connections → Slack</em>.</p>
+
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><b>Add NotoMix to your workspace.</b> Click Add to Slack and pick your workspace. NotoMix asks Slack only for its <code>/notomix</code> command and its <em>Send to NotoMix</em> message shortcut.</li>
+      <li><b>Send what matters.</b> Type <code>/notomix call Sara tomorrow at 4</code> in any channel or direct message, or open a message’s More actions menu and pick <em>Send to NotoMix</em>.</li>
+      <li><b>Connect once.</b> The first time, NotoMix replies with a private link. Open it signed in to NotoMix (or make an account) and your Slack is tied to your NotoMix account. After that, everything you send goes straight through.</li>
+      <li><b>Turn it into actions.</b> Your words wait in your NotoMix inbox on the web and iPhone. One tap turns them into actions with dates and reminders, or let them go.</li>
+    </ol>
+    <p>NotoMix never posts in your channels. Its replies are visible only to you. Type <code>/notomix help</code> any time to see how to use it.</p>
+
+    <div class="pics">
+      <img src="assets/slack/slack-1.png" alt="Typing /notomix and your words in a Slack channel" loading="lazy" />
+      <img src="assets/slack/slack-2.png" alt="Send to NotoMix in a message’s More actions menu" loading="lazy" />
+      <img src="assets/slack/slack-3.png" alt="NotoMix’s reply, visible only to you" loading="lazy" />
+      <img src="assets/slack/slack-4.png" alt="The Slack message waiting in the NotoMix inbox" loading="lazy" />
+    </div>
+
+    <h2>Plans</h2>
+    <p>NotoMix for Slack works with every NotoMix plan, Lite and Pro, and during the free days when you start one. See <a href="/pricing">pricing</a>.</p>
+
+    <h2>Your privacy</h2>
+    <p>NotoMix cannot read your channels or messages, post in them, or see who is in them. Slack sends NotoMix something only when you use <code>/notomix</code> or <em>Send to NotoMix</em>: your workspace and Slack user IDs, the channel name and the words you chose. Only your NotoMix account can see them, nothing reaches the AI until you turn them into a note, and they are deleted 7 days after that, or 30 days after they arrived if you do nothing. Slack data is never used to train AI models. The <a href="/privacy">Privacy Policy</a> has the details.</p>
+
+    <h2>Remove it</h2>
+    <p>To stop using NotoMix in Slack, disconnect Slack in NotoMix under <em>Settings → Connections</em>. To take NotoMix out of your workspace, open NotoMix in your workspace’s app settings and choose Remove App, or ask your workspace admin. Removing it stops Slack sending NotoMix anything.</p>
+
+    <h2>Help</h2>
+    <p>Email <a href="mailto:support@notomix.app">support@notomix.app</a> and you’ll hear back within 2 business days, from the person who builds NotoMix. More answers are on the <a href="/support">support page</a>.</p>
+
+    <div class="end">© 2026 NotoMix · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/support">Support</a></div>
+  </div>
+
+  <footer>
+    <div>© 2026 NotoMix</div>
+    <div class="fl">
+      <a href="index.html">Home</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="mailto:support@notomix.app">Contact</a>
+    </div>
+  </footer>
+</div>
+<script>
+  (function () {
+    var s = new URLSearchParams(location.search).get('slack');
+    var el = s && document.getElementById('st-' + s);
+    if (el) el.classList.add('show');
+  })();
+</script>
+</body>
+</html>
