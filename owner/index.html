@@ -80,6 +80,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .ev.bad .x{color:var(--rd)}.ev .w{font-size:11px;font-weight:800;color:var(--dim)}
 .dayh{margin:12px 0 4px;font-weight:800;font-size:13px;color:var(--mut)}
 .empty{color:var(--dim);font-size:13px;padding:8px 0}
+.hm{display:grid;grid-template-columns:34px repeat(24,1fr);gap:2px;font-size:10px;color:var(--dim)}.hm i{display:block;aspect-ratio:1;border-radius:3px;background:var(--card2)}.hm b{font-weight:600;align-self:center}
+.coh{border-collapse:separate;border-spacing:2px;font-size:12px;width:100%}.coh td,.coh th{padding:6px 4px;text-align:center;border-radius:5px;white-space:nowrap}.coh th{color:var(--dim);font-weight:600}.coh td.l{text-align:left;color:var(--mut)}
+.seg{display:inline-flex;gap:3px;background:var(--card2);border-radius:999px;padding:3px;margin-left:8px;vertical-align:middle}.seg button{border:0;background:none;color:var(--mut);font:inherit;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;cursor:pointer}.seg button.on{background:var(--bl);color:#fff}
+.sk{width:100%;height:auto;display:block}.sk text{fill:var(--fg);font-size:11px}.sk .n{fill:var(--dim);font-size:10px}
+.big{font-size:30px;font-weight:800;letter-spacing:-.02em}.mline{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
 #gate{max-width:360px;margin:16vh auto;display:flex;flex-direction:column;gap:10px;padding:0 16px}
 #gate input{font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
 #gate button{font:inherit;font-weight:700;padding:12px;border-radius:999px;border:0;background:var(--bl);color:#fff;cursor:pointer}
@@ -121,7 +126,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
  </div>
  <nav><div class="in" id="nav">
   <a href="#today">Today <span class="n" id="nToday" hidden></span></a>
-  <a href="#growth">Growth</a><a href="#money">Money</a><a href="#buyers">Buyers <span class="n" id="nBuyers" hidden></span></a><a href="#product">Product</a>
+  <a href="#growth">Growth</a><a href="#visitors">Visitors</a><a href="#money">Money</a><a href="#buyers">Buyers <span class="n" id="nBuyers" hidden></span></a><a href="#product">Product</a>
   <a href="#health">Health <span class="n r" id="nHealth" hidden></span></a><a href="#people">People</a>
  </div></nav>
 
@@ -154,10 +159,41 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   </div>
  </section>
 
+ <!-- VISITORS -->
+ <section id="s-visitors" hidden>
+  <div><h2>Visitors <span class="seg" id="vSeg"><button data-c="all" class="on">All</button><button data-c="iphone">iPhone</button><button data-c="web">Web</button></span></h2><div class="sub">Who the people are, how they move through NotoMix, and where they stop. Internal accounts left out.</div></div>
+  <div class="sugs" id="sugVisitors"></div>
+  <div class="kpis" id="kVisitors"></div>
+  <div class="grid2">
+   <div class="card"><h3>Countries <span class="q" id="vCtyQ">iPhone from the App Store region, web from the time zone</span></h3><div class="ch tall"><canvas id="cVCountry"></canvas></div></div>
+   <div class="card"><h3>When they use it <span class="q">local time, people active in each hour</span></h3><div class="hm" id="vHeat"></div><div class="sub" id="vHeatLine" style="margin-top:8px"></div></div>
+  </div>
+  <div class="grid3">
+   <div class="card"><h3>Language <span class="q">the app's language</span></h3><div class="ch short"><canvas id="cVLang"></canvas></div></div>
+   <div class="card"><h3>Devices <span class="q">top models and browsers</span></h3><div class="ch short"><canvas id="cVDev"></canvas></div></div>
+   <div class="card"><h3>iOS version <span class="q">iPhone</span></h3><div class="ch short"><canvas id="cVOs"></canvas></div></div>
+  </div>
+  <div class="grid2">
+   <div class="card"><h3>Visits per person <span class="q">this period</span></h3><div class="ch short"><canvas id="cVVisits"></canvas></div></div>
+   <div class="card"><h3>Days active per person <span class="q">this period</span></h3><div class="ch short"><canvas id="cVDays"></canvas></div></div>
+  </div>
+  <div class="card"><h3>Do they come back? <span class="q">people by the week they first opened NotoMix, and the share active in each week after</span></h3><div class="tw" id="vCoh"></div></div>
+  <div><h2 style="margin-top:6px">Journey</h2><div class="sub">People who first opened NotoMix in this period: how far they got, and the middle time from first open to each step.</div></div>
+  <div class="grid2">
+   <div class="card"><h3>iPhone <span class="q">first open to paying</span></h3><div class="fun" id="funJI"></div><div class="sub" id="jILine"></div></div>
+   <div class="card"><h3>Web <span class="q">first open to paying</span></h3><div class="fun" id="funJW"></div><div class="sub" id="jWLine"></div></div>
+  </div>
+  <div class="card"><h3>The first screens <span class="q" id="skQ">how people move from screen to screen, repeats folded, at least 2 people per path</span></h3><div id="vSankey"></div></div>
+  <div class="card"><h3>Where people stopped <span class="q">the last screen of people not seen for 3 days</span></h3><div class="ch"><canvas id="cVExit"></canvas></div></div>
+ </section>
+
  <!-- MONEY -->
  <section id="s-money" hidden>
   <div><h2>Money</h2><div class="sub">Paywall, trials and purchases.</div></div>
   <div class="sugs" id="sugMoney"></div>
+  <div class="card"><h3>Revenue <span class="q" id="revQ">subscriptions paying now; internal accounts left out</span></h3><div class="kpis" id="kRev"></div>
+   <div class="grid2" style="margin-top:10px"><div><div class="ch short" id="revDailyBox"><canvas id="cRevDaily"></canvas></div><div class="sub" id="revDailyLine"></div></div><div class="tw"><table id="tRevPlans"></table></div></div>
+   <div class="sub" id="revLine" style="margin-top:8px"></div></div>
   <div class="kpis" id="kMoney"></div>
   <div class="grid2">
    <div class="card"><h3>From paywall to paying <span class="q">iPhone, people</span></h3><div class="fun" id="funPay"></div></div>
@@ -259,7 +295,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 // page keeps no data. Every area answers: what happened, is it good, what next.
 const FN='https://vsqlyitcuawszzxyeueg.supabase.co/functions/v1/owner-dashboard';
 const PER={'24h':'Last 24 hours','7d':'Last 7 days','30d':'Last 30 days','since2':'Since 2.0 (8 Nov)'};
-const AREAS=['today','growth','money','buyers','product','health','people'];
+const AREAS=['today','growth','visitors','money','buyers','product','health','people'];
 let D=null,win='30d',loadedAt=0;const CH={};
 const $=id=>document.getElementById(id);
 const store={get:(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
@@ -273,7 +309,7 @@ const usd=v=>'$'+num(v).toFixed(num(v)<10?2:0);
 const ago=t=>{if(!t)return'never';const m=Math.round((Date.now()-new Date(t))/60000);return m<1?'just now':m<60?m+' min ago':m<2880?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
 const ppl=n=>num(n)===1?'1 person':fmt(n)+' people';
 const day=s=>new Date(String(s).length===10?s+'T12:00:00Z':s).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
-const COUNTRY={EG:'Egypt',SA:'Saudi Arabia',US:'United States',AE:'UAE',KZ:'Kazakhstan',UZ:'Uzbekistan',IN:'India',QA:'Qatar',KW:'Kuwait',FR:'France',GB:'United Kingdom',DE:'Germany',JO:'Jordan',MA:'Morocco',DZ:'Algeria',TN:'Tunisia',IQ:'Iraq',OM:'Oman',BH:'Bahrain',LB:'Lebanon',TR:'Turkey',PK:'Pakistan',CZ:'Czechia',RU:'Russia',CA:'Canada',ES:'Spain',IT:'Italy',NL:'Netherlands',SE:'Sweden',BR:'Brazil',ID:'Indonesia',MY:'Malaysia',SY:'Syria',YE:'Yemen',SD:'Sudan',LY:'Libya',PS:'Palestine',CO:'Colombia',MX:'Mexico',NG:'Nigeria',KE:'Kenya',PH:'Philippines',BD:'Bangladesh'};
+const COUNTRY={CN:'China',RU:'Russia',TR:'Turkey',PK:'Pakistan',MA:'Morocco',DZ:'Algeria',IQ:'Iraq',OM:'Oman',BH:'Bahrain',LB:'Lebanon',TN:'Tunisia',SD:'Sudan',ES:'Spain',IT:'Italy',NL:'Netherlands',CA:'Canada',MX:'Mexico',CO:'Colombia',BR:'Brazil',AU:'Australia',ID:'Indonesia',SG:'Singapore',JP:'Japan',IL:'Israel',PL:'Poland',VN:'Vietnam',DK:'Denmark',CZ:'Czechia',EG:'Egypt',SA:'Saudi Arabia',US:'United States',AE:'UAE',KZ:'Kazakhstan',UZ:'Uzbekistan',IN:'India',QA:'Qatar',KW:'Kuwait',FR:'France',GB:'United Kingdom',DE:'Germany',JO:'Jordan',MA:'Morocco',DZ:'Algeria',TN:'Tunisia',IQ:'Iraq',OM:'Oman',BH:'Bahrain',LB:'Lebanon',TR:'Turkey',PK:'Pakistan',CZ:'Czechia',RU:'Russia',CA:'Canada',ES:'Spain',IT:'Italy',NL:'Netherlands',SE:'Sweden',BR:'Brazil',ID:'Indonesia',MY:'Malaysia',SY:'Syria',YE:'Yemen',SD:'Sudan',LY:'Libya',PS:'Palestine',CO:'Colombia',MX:'Mexico',NG:'Nigeria',KE:'Kenya',PH:'Philippines',BD:'Bangladesh'};
 const DOOR={upgrade:'Pro offer (Today, menu)',record_limit:'Free notes used up',now_pro:'After a purchase',settings_plan:'Settings, plan',meeting_organize:'Meeting minutes used up',capture_paused:'Paused capture',after_notes:'After the third note',today_banner:'Today banner',polish:'Polish',onboarding:'End of onboarding',upload_limit:'File too long',more_minutes:'More minutes',win_back:'Next day reminder'};
 const doorName=d=>DOOR[d]||String(d).replace(/^gate_/,'Pro feature: ').replace(/_/g,' ');
 const FEATN={note_viewed:'Opened a note',note_milestone:'Reached a note milestone',insights_card_viewed:'Viewed an Insights card',brief_opened:'Opened the brief',daily_noto_opened:'Opened The Daily Noto',noto_tapped:'Tapped Noto',promise_kept_shown:'Kept a promise',task_completed:'Ticked an action',task_created:'Added an action',share_extension_used:'Shared into the app',calm_mode_toggled:'Calm mode',overdue_option_chosen:'Handled overdue',note_import_result:'Imported a note',guidance_step_completed:'Guidance step'};
@@ -393,6 +429,14 @@ function suggestions(){const f=facts(),out=[],add=(area,sev,score,title,why,todo
  // AI cost
  if(num(f.k.active)>=20){const per=num(f.k.ai_cost_usd)/num(f.k.active);if(per>0.25)add('health','amber',36,'AI costs '+usd(per)+' per active person','Total '+usd(f.k.ai_cost_usd)+' for '+ppl(f.k.active)+'.','Check which function costs most under Server, and whether free people use it.')}
  buyerSugs(add);
+ // Visitors and revenue (27 Dec 2026).
+ const VJ=(D.paths||{}),VS=VJ.steps||[],VG=VJ.gone||{};
+ ['iphone','web'].forEach(ch=>{const o=VS.find(x=>x.ch===ch&&x.step==='opened');if(!o||num(o.people)<20)return;const g=num(VG[ch]),p=pc(g,o.people);
+  if(p>=50)add('visitors','amber',44,p+'% of new '+(ch==='web'?'web visitors':'iPhone people')+' never come back after day one',fmt(g)+' of '+fmt(o.people)+' who first opened in this period were not seen after their first day.','Look at the first screens in Journey: the step where most stop is the one to fix first.','visitors')});
+ const ex=((VJ.exits)||[]).filter(x=>x.ch==='web').sort((a,b)=>b.people-a.people)[0];
+ if(ex&&num(ex.people)>=10)add('visitors','blue',30,'Most web visitors who left stopped on '+ex.screen,fmt(ex.people)+' people saw '+ex.screen+' last and did not come back within 3 days.','Make the next step on '+ex.screen+' clearer.','visitors');
+ ['iphone','web'].forEach(ch=>{const pw=VS.find(x=>x.ch===ch&&x.step==='paywall'),co=VS.find(x=>x.ch===ch&&x.step==='checkout');if(pw&&co&&num(pw.people)>=20){const r=pc(co.people,pw.people);if(r<15)add('money','amber',40,'Only '+r+'% of people who see the paywall open checkout ('+(ch==='web'?'web':'iPhone')+')',fmt(co.people)+' of '+fmt(pw.people)+' new people in this period.','Try the price and plan wording on the paywall.','money')}});
+ const RV=D.revenue;if(RV&&!num(RV.mrr)&&(num((RV.apple||{}).trials)+num((RV.web||{}).trials)))add('money','blue',26,'No paying subscriptions yet, '+(num(RV.apple.trials)+num(RV.web.trials))+' trial'+((num(RV.apple.trials)+num(RV.web.trials))===1?'':'s')+' running','If every running trial pays, MRR becomes '+usd2(RV.pipeline_mrr)+'.','Watch the Buyers tab as trials end.','money');
  return out.sort((a,b)=>b.score-a.score)}
 
 
@@ -453,6 +497,79 @@ function drawSources(){const S=D.sources;
   table('tSources',['Came from','How','Visitors','Signed in','Started a trial','Paid'],F.map(x=>[name(x),esc(x.medium==='none'?'':x.medium==='internal'?'':x.medium),fmt(x.visitors)+' <span class=q>'+pc(x.visitors,tot)+'%</span>',fmt(x.signed_in),fmt(x.trial),fmt(x.paid)]))}
  const back=T.filter(t=>t.source!=='direct');
  $('sourcesLine').textContent=back.length?'All visits from each source this period, returning visitors included: '+back.map(t=>(SRCN[t.source]||t.source)+' '+fmt(t.visits)).join(', '):'';
+}
+// Visitors, journey and revenue (27 Dec 2026).
+let VC='all';
+const usd2=v=>'$'+num(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const STEPN={opened:'Opened NotoMix',signed_in:'Signed in',started_note:'Started a note',first_note:'Got a first note',ticked:'Ticked an action',paywall:'Saw the paywall',checkout:'Opened checkout',trial:'Started a trial',paid:'Paid'};
+const mins=m=>m==null?'':(m<1?'under a minute':m<60?Math.round(m)+' min':m<1440?(m/60).toFixed(1)+' h':(m/1440).toFixed(1)+' days');
+const flag=c=>/^[A-Z]{2}$/.test(c||'')?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0)))+' ':'';
+const pick=(rows,ch)=>(rows||[]).filter(r=>VC==='all'||r.ch===VC);
+function sumBy(rows,key){const m={};rows.forEach(r=>{const k=r[key];m[k]=(m[k]||0)+num(r.people)});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function heat(el,rows){const m={};let top=1;(rows||[]).forEach(r=>{m[r.dow+'-'+r.h]=num(r.people);top=Math.max(top,num(r.people))});
+ const D7=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];let h='<b></b>'+Array.from({length:24},(_,i)=>'<b style="text-align:center">'+(i%3===0?i:'')+'</b>').join('');
+ D7.forEach((d,di)=>{h+='<b>'+d+'</b>';for(let i=0;i<24;i++){const v=m[(di+1)+'-'+i]||0;h+='<i title="'+d+' '+i+':00, '+v+' people" style="background:'+(v?'rgba(61,99,234,'+(0.15+0.85*v/top).toFixed(2)+')':'var(--card2)')+'"></i>'}});
+ $(el).innerHTML=h;
+ const best=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];$('vHeatLine').textContent=best?'Busiest: '+D7[+best[0].split('-')[0]-1]+' around '+best[0].split('-')[1]+':00 local time. Darker means more people.':'No local times in this period yet.'}
+function cohorts(el,C){C=(C||[]).filter(c=>num(c.people)>=5);if(!C.length){$(el).innerHTML='<div class=empty>Not enough first opens yet.</div>';return}
+ let h='<table class=coh><tr><th style="text-align:left">First opened</th><th>People</th>'+Array.from({length:8},(_,i)=>'<th>'+(i?'Week '+i:'Week 0')+'</th>').join('')+'</tr>';
+ C.forEach(c=>{const a=c.active||[];h+='<tr><td class=l>'+new Date(c.week+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})+'</td><td>'+fmt(c.people)+'</td>'+Array.from({length:8},(_,i)=>{if(i>=a.length)return'<td></td>';const p=num(c.people)?Math.round(100*num(a[i])/num(c.people)):0;return'<td title="'+fmt(a[i])+' people" style="background:rgba(74,222,128,'+(i?Math.min(.9,.08+p/40):.25).toFixed(2)+')">'+p+'%</td>'}).join('')+'</tr>'});
+ $(el).innerHTML=h+'</table>'}
+function sankey(el,links){const L=(links||[]).filter(l=>VC==='all'||l.ch===VC);
+ if(!L.length){$(el).innerHTML='<div class=empty>No screen paths with at least 2 people yet.'+(VC==='iphone'?' The iPhone sends screen names only from the newest version.':'')+'</div>';return}
+ const cols=[...new Set(L.flatMap(l=>[l.n,l.n+1]))].sort((a,b)=>a-b);const W=Math.max(640,cols.length*190),H=360,nw=12;
+ const nodes={};L.forEach(l=>{const a=l.n+'|'+l.from,b=(l.n+1)+'|'+l.to;nodes[a]=nodes[a]||{c:l.n,name:l.from,in:0,out:0};nodes[b]=nodes[b]||{c:l.n+1,name:l.to,in:0,out:0};nodes[a].out+=num(l.people);nodes[b].in+=num(l.people)});
+ const byCol={};Object.entries(nodes).forEach(([k,n])=>{n.v=Math.max(n.in,n.out);(byCol[n.c]=byCol[n.c]||[]).push([k,n])});
+ const tot=Math.max(...Object.values(byCol).map(a=>a.reduce((s,x)=>s+x[1].v,0)));const sc=(H-20-8*6)/Math.max(1,tot);
+ Object.values(byCol).forEach(a=>{a.sort((x,y)=>y[1].v-x[1].v);let y=10;a.forEach(([k,n])=>{n.y=y;n.h=Math.max(3,n.v*sc);n.x=10+cols.indexOf(n.c)*((W-160)/Math.max(1,cols.length-1));n.oy=n.y;n.iy=n.y;y+=n.h+8})});
+ let svg='<svg class=sk viewBox="0 0 '+W+' '+H+'">';
+ L.sort((a,b)=>b.people-a.people).forEach((l,i)=>{const a=nodes[l.n+'|'+l.from],b=nodes[(l.n+1)+'|'+l.to],w=Math.max(1.5,num(l.people)*sc);
+  const x1=a.x+nw,y1=a.oy+w/2,x2=b.x,y2=b.iy+w/2;a.oy+=w;b.iy+=w;const mx=(x1+x2)/2;
+  svg+='<path d="M'+x1+','+y1+' C'+mx+','+y1+' '+mx+','+y2+' '+x2+','+y2+'" stroke="'+COL[i%COL.length]+'" stroke-opacity=".35" stroke-width="'+w+'" fill="none"><title>'+esc(l.from)+' → '+esc(l.to)+': '+l.people+' people</title></path>'});
+ Object.values(nodes).forEach(n=>{svg+='<rect x="'+n.x+'" y="'+n.y+'" width="'+nw+'" height="'+n.h+'" rx="3" fill="#3D63EA"/><text x="'+(n.x+nw+5)+'" y="'+(n.y+Math.min(n.h,22)/2+4)+'">'+esc(n.name)+' <tspan class=n>'+n.v+'</tspan></text>'});
+ $(el).innerHTML=svg+'</svg>'}
+function drawVisitors(){const V=D.visitors,J=D.paths;
+ if(!V){$('kVisitors').innerHTML='<div class=empty>Not live yet: this part needs the visitors data on the server.</div>';return}
+ document.querySelectorAll('#vSeg button').forEach(b=>b.classList.toggle('on',b.dataset.c===VC));
+ const ppl=V.people||{},nw=V.new||{},P=VC==='all'?num(ppl.iphone)+num(ppl.web):num(ppl[VC]),N=VC==='all'?num(nw.iphone)+num(nw.web):num(nw[VC]);
+ const C=sumBy(pick(V.countries),'country'),Lg=sumBy(pick(V.languages),'lang');
+ const gone=J&&J.gone||{},opened=(J&&J.steps||[]).filter(s=>s.step==='opened'&&(VC==='all'||s.ch===VC)).reduce((a,s)=>a+num(s.people),0),g=VC==='all'?num(gone.iphone)+num(gone.web):num(gone[VC]);
+ const coh=(V.cohorts||[]).filter(c=>(c.active||[]).length>1&&num(c.people)>=5),w1=coh.length?Math.round(coh.reduce((a,c)=>a+100*num(c.active[1])/num(c.people),0)/coh.length):null;
+ const known=C.filter(x=>x[0]!=='??');
+ kpis('kVisitors',[kpi('People',fmt(P),VC==='all'?fmt(ppl.iphone)+' iPhone · '+fmt(ppl.web)+' web':'active this period'),kpi('New',P?pc(N,P)+'%':'',fmt(N)+' first opened this period'),
+  kpi('Left on day one',opened?pc(g,opened)+'%':'',fmt(g)+' of '+fmt(opened)+' never came back after the first day'),kpi('Back the next week',w1!=null?w1+'%':'','week after first open, groups of 5 or more'),
+  kpi('Top country',known[0]?flag(known[0][0])+ctry(known[0][0]):'',known[0]?pc(known[0][1],P)+'% of people':''),kpi('Top language',Lg[0]&&Lg[0][0]!=='??'?(LANGN[Lg[0][0]]||Lg[0][0]):'',Lg[0]?pc(Lg[0][1],P)+'%':'')]);
+ // countries: stacked iPhone and web
+ const top=C.slice(0,12).map(x=>x[0]),cv=(ch)=>top.map(c=>num((V.countries||[]).filter(r=>r.country===c&&r.ch===ch).reduce((a,r)=>a+num(r.people),0)));
+ const lab=top.map(c=>c==='??'?'Unknown (older app versions)':flag(c)+ctry(c));
+ chart('cVCountry',{type:'bar',data:{labels:lab,datasets:(VC==='all'?['iphone','web']:[VC]).map((ch,i)=>({label:ch==='web'?'Web':'iPhone',data:cv(ch),backgroundColor:ch==='web'?'#F472B6':'#3D63EA',borderRadius:5,maxBarThickness:18}))},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:VC==='all',labels:{color:'#93A1B3'}}},scales:{x:{stacked:true,ticks:{color:'#64708A'},grid:{color:'#243142'}},y:{stacked:true,ticks:{color:'#F6F5F0'},grid:{display:false}}}}});
+ const lg=Lg.slice(0,6);donut('cVLang',lg.map(x=>x[0]==='??'?'Unknown':(LANGN[x[0]]||x[0])),lg.map(x=>x[1]));
+ const dv=sumBy(pick(V.devices),'device').slice(0,8);hbars('cVDev',dv.map(x=>devName(x[0])),dv.map(x=>x[1]),{color:'#6AA8FF'});
+ const os=(V.os||[]).slice(0,6);donut('cVOs',os.map(x=>'iOS '+x.os),os.map(x=>num(x.people)));
+ const B=['1','2-3','4-7','8+'],bars=(rows,el,lbl)=>{const r=rows||[];chart(el,{type:'bar',data:{labels:B.map(b=>b+' '+lbl),datasets:(VC==='all'?['iphone','web']:[VC]).map(ch=>({label:ch==='web'?'Web':'iPhone',data:B.map(b=>num((r.find(x=>x.ch===ch&&x.bucket===b)||{}).people)),backgroundColor:ch==='web'?'#F472B6':'#3D63EA',borderRadius:5,maxBarThickness:28}))},options:{maintainAspectRatio:false,plugins:{legend:{display:VC==='all',labels:{color:'#93A1B3'}}},scales:{x:{ticks:{color:'#93A1B3'},grid:{display:false}},y:{ticks:{color:'#64708A'},grid:{color:'#243142'}}}}})};
+ bars(V.visits,'cVVisits','visits');bars(V.days,'cVDays','days');
+ heat('vHeat',V.hours);cohorts('vCoh',V.cohorts);
+ // journey
+ const S=(J&&J.steps)||[];[['iphone','funJI','jILine'],['web','funJW','jWLine']].forEach(([ch,el,ln])=>{const R=S.filter(s=>s.ch===ch).sort((a,b)=>a.ord-b.ord);
+  if(!R.length){$(el).innerHTML='<div class=empty>Nobody first opened NotoMix here in this period.</div>';$(ln).textContent='';return}
+  funnel(el,R.map((s,i)=>[STEPN[s.step]+(s.median_min!=null&&i?' · '+mins(num(s.median_min)):''),s.people,s.step==='paid'?'#4ADE80':s.step==='trial'?'#4ADE80':s.ord>=6?'#F59E0B':'#3D63EA']));
+  const o=R.find(s=>s.step==='opened'),pw=R.find(s=>s.step==='paywall'),co=R.find(s=>s.step==='checkout'),fn=R.find(s=>s.step==='first_note');
+  $(ln).textContent=[fn&&o?pc(fn.people,o.people)+'% got a first note':'',pw&&co&&num(pw.people)?pc(co.people,pw.people)+'% of those who saw the paywall opened checkout':''].filter(Boolean).join(' · ')});
+ $('vSankey').dataset.c=VC;sankey('vSankey',J&&J.links);
+ const ex=sumBy(pick(J&&J.exits),'screen').slice(0,10);if(ex.length)hbars('cVExit',ex.map(x=>x[0]),ex.map(x=>x[1]),{color:'#F87171'});else if(CH.cVExit)CH.cVExit.destroy();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('#vSeg button');if(b){VC=b.dataset.c;try{drawVisitors()}catch(err){console.error(err)}}});
+function drawRevenue(){const R=D.revenue;
+ if(!R){$('kRev').innerHTML='<div class=empty>Not live yet: this part needs the revenue data on the server.</div>';return}
+ const A=R.apple||{},W=R.web||{},paying=num(A.paying)+num(W.paying),trials=num(A.trials)+num(W.trials);
+ kpis('kRev',[kpi('MRR',usd2(R.mrr),paying?usd2(R.mrr_net)+' after Apple and Paddle fees':'no paying subscriptions yet'),kpi('ARR',usd2(R.arr),'MRR × 12'),
+  kpi('Paying now',fmt(paying),fmt(A.paying)+' App Store · '+fmt(W.paying)+' web'),kpi('Web (Paddle)',usd2(W.mrr)+' MRR',fmt(W.paying)+' paying · '+fmt(W.trials)+' in trial'+(num(W.ended)?' · '+fmt(W.ended)+' ended':'')),kpi('Trials running',fmt(trials),num(R.pipeline_mrr)?'+'+usd2(R.pipeline_mrr)+' MRR if every one pays':''),
+  kpi('Money in, this period',usd2((R.in_window||{}).apple_gross),'App Store, before Apple\'s cut'),kpi('Money in, all time',usd2((R.in_all_time||{}).apple_gross),usd2((R.in_all_time||{}).apple_net)+' after Apple\'s cut')]);
+ const dl=R.daily||[];if(dl.length){lines('cRevDaily',dl.map(x=>day(x.day)),[{l:'Paid, before Apple\'s cut',d:dl.map(x=>num(x.gross)),c:'#4ADE80',fill:true},{l:'After Apple\'s cut',d:dl.map(x=>num(x.net)),c:'#6AA8FF'}]);$('revDailyBox').hidden=false;$('revDailyLine').textContent='App Store money in per day, last 90 days, in dollars.'}
+ else{if(CH.cRevDaily)CH.cRevDaily.destroy();$('revDailyBox').hidden=true;$('revDailyLine').textContent='No paid App Store sales in the reports yet. The chart appears with the first payment.'}
+ const PL=R.plans||[];if(PL.length)table('tRevPlans',['Store','Plan','Paying','In trial','MRR'],PL.map(x=>[x.store==='web'?'Web (Paddle)':'App Store',(x.tier==='lite'?'Lite':'Pro')+' '+x.period,fmt(x.paying),fmt(x.trials),usd2(x.mrr)]),[2,3,4]);
+ else $('tRevPlans').innerHTML='<tr><td class=empty>No paying subscriptions or trials yet.</td></tr>';
+ $('revLine').textContent='App Store from Apple\'s subscriptions report of '+(A.report_day||'?')+'; web from Paddle subscriptions at list price. Other currencies in dollars at the rates of '+(R.fx_as_of||'?')+'.'+((W.unpriced||[]).length?' Not priced yet: '+W.unpriced.join(', ')+'.':'');
 }
 function drawEmails(){const E=D.emails;
  if(!E){$('kEmails').innerHTML='';$('tEmails').innerHTML='<tr><td class=empty>Not live yet: this part needs the emails data on the server.</td></tr>';$('emailsLine').textContent='';return}
@@ -554,9 +671,11 @@ function draw(){
  $('per').textContent=PER[D.window]||'';freshness();
  const all=suggestions(),of=a=>all.filter(s=>s.area===a);
  sugs('sugToday',all.filter(s=>s.sev!=='green').slice(0,4).concat(all.filter(s=>s.sev==='green').slice(0,1)).slice(0,5));
- ['growth','money','buyers','product','health','people'].forEach(a=>sugs('sug'+a[0].toUpperCase()+a.slice(1),of(a)));
+ ['growth','visitors','money','buyers','product','health','people'].forEach(a=>sugs('sug'+a[0].toUpperCase()+a.slice(1),of(a)));
  const nT=all.filter(s=>s.sev==='red'||s.sev==='amber').length;$('nToday').textContent=nT;$('nToday').hidden=!nT;
  const nB=of('buyers').filter(s=>s.sev==='red'||s.sev==='amber').length;$('nBuyers').textContent=nB;$('nBuyers').hidden=!nB;
+ try{drawVisitors()}catch(e){console.error(e);$('kVisitors').innerHTML='<div class=empty>This part could not be drawn: '+esc(e.message)+'</div>'}
+ try{drawRevenue()}catch(e){console.error(e);$('kRev').innerHTML='<div class=empty>This part could not be drawn: '+esc(e.message)+'</div>'}
  try{drawBuyers()}catch(e){console.error(e);$('bList').innerHTML='<div class=empty>This part could not be drawn: '+esc(e.message)+'</div>'}
  try{drawNotes()}catch(e){console.error(e);$('tNotesWhy').innerHTML='<tr><td class=empty>This part could not be drawn: '+esc(e.message)+'</td></tr>'}
  const nH=of('health').filter(s=>s.sev==='red').length;$('nHealth').textContent=nH;$('nHealth').hidden=!nH;
