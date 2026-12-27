@@ -143,6 +143,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <div class="sugs" id="sugGrowth"></div>
   <div class="kpis" id="kGrowth"></div>
   <div class="card"><h3>New people per day <span class="q">opened the app, and App Store downloads</span></h3><div class="ch"><canvas id="cInstalls"></canvas></div></div>
+  <div class="card"><h3>Where web visitors come from <span class="q">each browser once, by its first visit; counted from 27 Dec</span></h3><div class="tw"><table id="tSources"></table></div><div class="sub" id="sourcesLine"></div></div>
   <div class="grid2">
    <div class="card"><h3>Downloads by country <span class="q">App Store</span></h3><div class="ch tall"><canvas id="cCountries"></canvas></div></div>
    <div class="card"><h3>The website <span class="q">from landing to paying</span></h3><div class="fun" id="funWeb"></div></div>
@@ -441,6 +442,18 @@ function drawNotes(){const N=D.notes;
 }
 // Offer emails (26 Dec 2026): what was sent, per group and language, and who unsubscribed.
 const ECAMP={pro_thanks:'Pro: thank you and what is new',came_back_lite:'Trial ended or cancelled: try Lite',never_30:'Never subscribed: 30% off'};
+// Where web visitors come from (27 Dec 2026): visit_source, first touch per browser.
+const SRCN={direct:'Typed the address or a bookmark',notomix_site:'Our own website pages',email:'Our emails',webmail:'A webmail link',google:'Google',bing:'Bing',duckduckgo:'DuckDuckGo',yahoo:'Yahoo',yandex:'Yandex',chatgpt:'ChatGPT',perplexity:'Perplexity',claude:'Claude',gemini:'Gemini',reddit:'Reddit',facebook:'Facebook',instagram:'Instagram',x:'X',linkedin:'LinkedIn',youtube:'YouTube',tiktok:'TikTok',whatsapp:'WhatsApp',telegram:'Telegram',app_store:'App Store page',producthunt:'Product Hunt'};
+function drawSources(){const S=D.sources;
+ if(!S){$('tSources').innerHTML='<tr><td class=empty>Not live yet: this part needs the visitor sources data on the server.</td></tr>';$('sourcesLine').textContent='';return}
+ const F=S.first||[],T=S.touches||[];
+ if(!F.length){$('tSources').innerHTML='<tr><td class=empty>No new web visitors in this period yet.</td></tr>'}
+ else{const tot=F.reduce((a,x)=>a+num(x.visitors),0);
+  const name=x=>esc(SRCN[x.source]||x.source.replace(/_/g,'.'))+(x.source==='notomix_site'&&x.campaign!=='-'?' <span class=q>'+esc(x.campaign)+'</span>':x.campaign&&x.campaign!=='-'?' <span class=q>'+esc(ECAMP[x.campaign]||x.campaign)+'</span>':'');
+  table('tSources',['Came from','How','Visitors','Signed in','Started a trial','Paid'],F.map(x=>[name(x),esc(x.medium==='none'?'':x.medium==='internal'?'':x.medium),fmt(x.visitors)+' <span class=q>'+pc(x.visitors,tot)+'%</span>',fmt(x.signed_in),fmt(x.trial),fmt(x.paid)]))}
+ const back=T.filter(t=>t.source!=='direct');
+ $('sourcesLine').textContent=back.length?'All visits from each source this period, returning visitors included: '+back.map(t=>(SRCN[t.source]||t.source)+' '+fmt(t.visits)).join(', '):'';
+}
 function drawEmails(){const E=D.emails;
  if(!E){$('kEmails').innerHTML='';$('tEmails').innerHTML='<tr><td class=empty>Not live yet: this part needs the emails data on the server.</td></tr>';$('emailsLine').textContent='';return}
  const C=E.campaigns||[],W=E.window||{},O=E.optouts||{};
@@ -577,6 +590,7 @@ function draw(){
  const C=(AS.countries||[]).filter(c=>num(c.downloads)>0).slice(0,10);
  hbars('cCountries',C.map(c=>COUNTRY[c.country]||c.country),C.map(c=>num(c.downloads)),{color:'#3D63EA'});
  const Wf=W.funnel||{};funnel('funWeb',[['Visited',Wf.landed],['Opened Sign in',Wf.signin_page],['Signed in',Wf.signed_in,'#A78BFA'],['Used AI',Wf.used_ai,'#A78BFA'],['Saw Pro',Wf.saw_plans,'#F59E0B'],['Paid',Wf.bought,'#4ADE80']]);
+ try{drawSources()}catch(e){console.error(e);$('tSources').innerHTML='<tr><td class=empty>This part could not be drawn: '+esc(e.message)+'</td></tr>'}
  table('tRatings',['Country','Rating','Ratings','Version'],(AS.ratings||[]).map(r=>[esc(COUNTRY[r.country]||r.country),'★ '+num(r.rating).toFixed(1),fmt(r.count),esc(r.version||'')]),[1,2]);
  kpis('kAds',num(AD.spend)?[kpi('Spend',usd(AD.spend),''),kpi('Installs',fmt(AD.installs),num(AD.installs)?usd(num(AD.spend)/num(AD.installs))+' each':''),kpi('Taps',fmt(AD.taps),pcs(AD.taps,AD.impressions)+' of views')]
   :[kpi('Ads','Paused','No Apple Ads spend in this period.')]);
