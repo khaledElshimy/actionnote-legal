@@ -26,4 +26,16 @@
 <loc>https://notomix.app/meetings-ar.html</loc>
 <priority>0.8</priority>
 </url>
+<url>
+<loc>https://notomix.app/blog/</loc>
+<priority>0.6</priority>
+</url>
+<url>
+<loc>https://notomix.app/blog/lecture-to-study-notes</loc>
+<priority>0.7</priority>
+</url>
+<url>
+<loc>https://notomix.app/blog/lecture-to-study-notes-ar</loc>
+<priority>0.7</priority>
+</url>
 </urlset>
