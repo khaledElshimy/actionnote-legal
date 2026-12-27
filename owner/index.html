@@ -198,7 +198,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   </div>
   <div class="card"><h3>Which paywall sells <span class="q">where they saw it, and what came after</span></h3><div class="tw"><table id="tBDoors"></table></div></div>
   <!-- Offer emails (26 Dec 2026) -->
-  <div class="card"><h3>Offer emails <span class="q">sent from NotoMix through Resend; opens, bounces and spam reports are in Resend</span></h3><div class="kpis" id="kEmails"></div><div class="tw"><table id="tEmails"></table></div><div class="sub" id="emailsLine"></div></div>
+  <div class="card"><h3>Offer emails <span class="q">sent from NotoMix through Resend; opens, bounces and spam reports are in Resend</span></h3><div class="kpis" id="kEmails"></div><div class="tw"><table id="tEmails"></table></div><div class="sub" id="emailsLine"></div><h3 style="margin-top:14px">From the email to the web <span class="q">people who opened the email's link, then what their browser did; counted from 27 Dec</span></h3><div class="tw"><table id="tEmailClicks"></table></div></div>
  </section>
 
  <section id="s-product" hidden>
@@ -449,6 +449,11 @@ function drawEmails(){const E=D.emails;
  const when=t=>t?new Date(t).toLocaleString('en-GB',{timeZone:'Asia/Dubai',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
  if(!C.length){$('tEmails').innerHTML='<tr><td class=empty>No offer emails sent yet.</td></tr>'}
  else table('tEmails',['Group','Language','Sent','Failed','Apple hidden','Last sent (Dubai)'],C.map(x=>[esc(ECAMP[x.campaign]||x.campaign),x.lang==='ar'?'Arabic':x.lang==='en'?'English':esc(x.lang||'Other'),fmt(x.sent),fmt(x.failed),fmt(x.relay),esc(when(x.last))]),[2,3,4]);
+ const K=E.clicks;
+ if(!K){$('tEmailClicks').innerHTML='<tr><td class=empty>Not live yet: this part needs the click data on the server.</td></tr>'}
+ else if(!K.length){$('tEmailClicks').innerHTML='<tr><td class=empty>Nobody has opened an email link yet.</td></tr>'}
+ else{const sent=c=>C.filter(x=>x.campaign===c).reduce((a,x)=>a+num(x.sent),0);
+  table('tEmailClicks',['Group','Opened the link','Saw Plans','Started checkout','Bought','Last click (Dubai)'],K.map(x=>[esc(ECAMP[x.campaign]||x.campaign),fmt(x.people)+(sent(x.campaign)?' <span class=q>'+pc(x.people,sent(x.campaign))+'% of sent</span>':'')+(num(x.clicks)>num(x.people)?' <span class=q>'+fmt(x.clicks)+' clicks</span>':''),fmt(x.saw_plans),fmt(x.checkout),fmt(x.bought),when(x.last)]))}
  const src=O.by_source||{};$('emailsLine').textContent=num(O.total)?'Unsubscribed by: '+Object.keys(src).map(k=>(k==='link'?'the email link':k)+' '+fmt(src[k])).join(', '):'Nobody has unsubscribed.';
 }
 // Your first note (first win, 24 Dec 2026): view, started, organized, reminder, trial.
