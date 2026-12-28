@@ -1,41 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://notomix.app/</loc><priority>1.0</priority></url>
-  <url><loc>https://notomix.app/lectures.html</loc><priority>0.8</priority></url>
-  <url><loc>https://notomix.app/meetings.html</loc><priority>0.8</priority></url>
-  <url><loc>https://notomix.app/slack</loc><priority>0.6</priority></url>
-  <url><loc>https://notomix.app/support</loc><priority>0.5</priority></url>
-  <url><loc>https://notomix.app/privacy</loc><priority>0.3</priority></url>
-  <url><loc>https://notomix.app/terms</loc><priority>0.3</priority></url>
-  <url><loc>https://notomix.app/terms-ar</loc><priority>0.3</priority></url>
-  <url><loc>https://notomix.app/refunds</loc><priority>0.3</priority></url>
-  <url><loc>https://notomix.app/refunds-ar</loc><priority>0.3</priority></url>
-  <url><loc>https://notomix.app/pricing</loc><priority>0.6</priority></url>
-  <url><loc>https://notomix.app/pricing-ar</loc><priority>0.6</priority></url>
-  <url><loc>https://notomix.app/guides.html</loc><priority>0.6</priority></url>
-  <url><loc>https://notomix.app/guides-ar.html</loc><priority>0.6</priority></url>
-<url>
-<loc>https://notomix.app/ar/</loc>
-<priority>0.9</priority>
-</url>
-<url>
-<loc>https://notomix.app/lectures-ar.html</loc>
-<priority>0.8</priority>
-</url>
-<url>
-<loc>https://notomix.app/meetings-ar.html</loc>
-<priority>0.8</priority>
-</url>
-<url>
-<loc>https://notomix.app/blog/</loc>
-<priority>0.6</priority>
-</url>
-<url>
-<loc>https://notomix.app/blog/lecture-to-study-notes</loc>
-<priority>0.7</priority>
-</url>
-<url>
-<loc>https://notomix.app/blog/lecture-to-study-notes-ar</loc>
-<priority>0.7</priority>
-</url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<url><loc>https://notomix.app/</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/ar/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/"/></url>
+<url><loc>https://notomix.app/ar/</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/ar/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/"/></url>
+<url><loc>https://notomix.app/blog/</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/blog/"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/blog/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/blog/"/></url>
+<url><loc>https://notomix.app/blog/lecture-to-study-notes</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/blog/lecture-to-study-notes"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/blog/lecture-to-study-notes-ar"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/blog/lecture-to-study-notes"/></url>
+<url><loc>https://notomix.app/blog/lecture-to-study-notes-ar</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/blog/lecture-to-study-notes"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/blog/lecture-to-study-notes-ar"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/blog/lecture-to-study-notes"/></url>
+<url><loc>https://notomix.app/blog/voice-to-do-list-apps-arabic</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/blog/voice-to-do-list-apps-arabic"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/blog/voice-to-do-list-apps-arabic-ar"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/blog/voice-to-do-list-apps-arabic"/></url>
+<url><loc>https://notomix.app/blog/voice-to-do-list-apps-arabic-ar</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/blog/voice-to-do-list-apps-arabic"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/blog/voice-to-do-list-apps-arabic-ar"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/blog/voice-to-do-list-apps-arabic"/></url>
+<url><loc>https://notomix.app/day-planner</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/day-planner"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/day-planner-ar"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/day-planner"/></url>
+<url><loc>https://notomix.app/day-planner-ar</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/day-planner"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/day-planner-ar"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/day-planner"/></url>
+<url><loc>https://notomix.app/guides-ar.html</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/guides.html"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/guides-ar.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/guides.html"/></url>
+<url><loc>https://notomix.app/guides.html</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/guides.html"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/guides-ar.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/guides.html"/></url>
+<url><loc>https://notomix.app/lectures-ar.html</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/lectures.html"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/lectures-ar.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/lectures.html"/></url>
+<url><loc>https://notomix.app/lectures.html</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/lectures.html"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/lectures-ar.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/lectures.html"/></url>
+<url><loc>https://notomix.app/meetings-ar.html</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/meetings.html"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/meetings-ar.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/meetings.html"/></url>
+<url><loc>https://notomix.app/meetings.html</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/meetings.html"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/meetings-ar.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/meetings.html"/></url>
+<url><loc>https://notomix.app/pricing</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/pricing"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/pricing-ar"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/pricing"/></url>
+<url><loc>https://notomix.app/pricing-ar</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/pricing"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/pricing-ar"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/pricing"/></url>
+<url><loc>https://notomix.app/privacy</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/privacy"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/privacy-ar"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/privacy"/></url>
+<url><loc>https://notomix.app/privacy-ar</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/privacy"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/privacy-ar"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/privacy"/></url>
+<url><loc>https://notomix.app/refunds</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/refunds"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/refunds-ar"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/refunds"/></url>
+<url><loc>https://notomix.app/refunds-ar</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/refunds"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/refunds-ar"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/refunds"/></url>
+<url><loc>https://notomix.app/slack</loc><lastmod>2026-12-28</lastmod></url>
+<url><loc>https://notomix.app/support</loc><lastmod>2026-12-28</lastmod></url>
+<url><loc>https://notomix.app/terms</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/terms"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/terms-ar"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/terms"/></url>
+<url><loc>https://notomix.app/terms-ar</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/terms"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/terms-ar"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/terms"/></url>
+<url><loc>https://notomix.app/voice-to-do-list</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/voice-to-do-list"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/voice-to-do-list-ar"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/voice-to-do-list"/></url>
+<url><loc>https://notomix.app/voice-to-do-list-ar</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/voice-to-do-list"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/voice-to-do-list-ar"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/voice-to-do-list"/></url>
+<url><loc>https://notomix.app/whatsapp-voice-notes-to-tasks</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/whatsapp-voice-notes-to-tasks"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/whatsapp-voice-notes-to-tasks-ar"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/whatsapp-voice-notes-to-tasks"/></url>
+<url><loc>https://notomix.app/whatsapp-voice-notes-to-tasks-ar</loc><lastmod>2026-12-28</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://notomix.app/whatsapp-voice-notes-to-tasks"/><xhtml:link rel="alternate" hreflang="ar" href="https://notomix.app/whatsapp-voice-notes-to-tasks-ar"/><xhtml:link rel="alternate" hreflang="x-default" href="https://notomix.app/whatsapp-voice-notes-to-tasks"/></url>
 </urlset>
