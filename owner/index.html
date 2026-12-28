@@ -409,7 +409,7 @@ function suggestions(){const f=facts(),out=[],add=(area,sev,score,title,why,todo
  // health
  if(f.notesAll>=20){const bad=num(f.O.failed)+num(f.O.no_connection);const p=pc(bad,f.notesAll);const top=((D.attention||[]).find(a=>a.kind==='note_failures')||{}).reasons||[];
   if(p>=10)add('health',p>=20?'red':'amber',70+p,p+'% of notes did not get organized',fmt(f.O.failed)+' failed and '+fmt(f.O.no_connection)+' had no connection, out of '+fmt(f.notesAll)+'.'+(top[0]?' Top reason: '+esc(errName(top[0].error))+' ('+ppl(top[0].people)+').':''),'Fix the top reason first; it is listed under Health.')}
- if(f.P&&f.P.error_rate!=null&&num(f.k.error_rate)>num(f.P.error_rate)*1.5&&num(f.k.error_rate)>=3)add('health','amber',58,'Errors went up: '+f.k.error_rate+'% from '+f.P.error_rate+'%','Share of server calls that failed, against the period before.','Open Health and look at the function with the lowest success.');
+ if(f.P&&f.P.error_rate!=null&&num(f.k.error_rate)>num(f.P.error_rate)*1.5&&num(f.k.error_rate)>=3&&(f.k.error_count==null||num(f.k.error_count)>=3))add('health','amber',58,'Errors went up: '+f.k.error_rate+'% from '+f.P.error_rate+'%','Share of server calls that really failed (refusals, no speech and unmatched Apple notices not counted), against the period before.','Open Health and look at the function with the lowest success.');
  // growth
  if(f.prev7>=10){const ch=pc(f.last7-f.prev7,f.prev7);
   if(ch<=-25)add('growth','amber',52,'New people fell '+Math.abs(ch)+'% this week',fmt(f.last7)+' in the last 7 days against '+fmt(f.prev7)+' the week before.',num((D.ads||{}).totals?.spend)?'Check the ads: spend, taps and the search terms.':'All ads are paused. A small Meta campaign in the best country would show whether paid growth works.');
@@ -764,7 +764,7 @@ function draw(){
  const O=f.O,fns=(f.Q.functions||[]);
  kpis('kHealth',[
   kpi('Notes organized',f.notesAll?pcs(O.organized,f.notesAll):'',fmt(O.organized)+' of '+fmt(f.notesAll)),
-  kpi('Server errors',k.error_rate!=null?k.error_rate+'%':'','of server calls',{cur:k.error_rate,prev:P&&P.error_rate,lowGood:true}),
+  kpi('Server errors',k.error_rate!=null?k.error_rate+'%':'',k.error_count!=null?(k.error_count+' real failures'):'of server calls',{cur:k.error_rate,prev:P&&P.error_rate,lowGood:true}),
   kpi('AI cost',usd(k.ai_cost_usd),num(k.active)?usd(num(k.ai_cost_usd)/num(k.active))+' per active person':''),
   kpi('Note speed',fns[0]?Math.round(num(fns.find(x=>x.fn==='process-note')?.p50_ms)/1000)+' s':'','middle; slowest 5% '+Math.round(num(fns.find(x=>x.fn==='process-note')?.p95_ms)/1000)+' s')]);
  const oc=[['Organized',O.organized,'#4ADE80'],['Free limit',O.limit,'#F59E0B'],['Failed',O.failed,'#F87171'],['No connection',O.no_connection,'#64708A'],['Silent',O.silent,'#A78BFA']].filter(x=>num(x[1])>0);
