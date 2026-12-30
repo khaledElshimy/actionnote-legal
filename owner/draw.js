@@ -4,7 +4,7 @@
 'use strict';
 const FN = 'https://vsqlyitcuawszzxyeueg.supabase.co/functions/v1/owner-dashboard';
 const R = window.OwnerRules;
-const { esc, num, fmt, pc } = R;
+const { esc, num, fmt, pc, arr } = R;
 
 // ---------- the pages and their addresses (old addresses still work)
 const PAGES = [
@@ -98,7 +98,7 @@ document.addEventListener('keydown', (e) => {
   if (u && u.getAttribute('aria-expanded') === 'true') { u.setAttribute('aria-expanded', 'false'); $('tools').hidden = true; u.focus(); }
 });
 function pageId() {
-  const h = location.hash.slice(1);
+  const h = location.hash.slice(1).split('?')[0];
   return PAGES.some((p) => p.id === h) ? h : OLD[h] || 'overview';
 }
 function route() { if (D) draw(); }
@@ -145,7 +145,9 @@ function draw() {
   // A page that cannot be drawn at all still says so, and the menu still works.
   main.innerHTML = safe(() => (DRAW[id] || DRAW.overview)(), 'This page');
   main.querySelectorAll('[data-open-more]').forEach((i) => { const b = main.querySelector(`[data-more="${i.dataset.openMore}"]`); if (b) more(b, true); });
-  main.setAttribute('data-ready', '');
+  const wait = main.querySelector('[data-person-load]');
+  if (wait) loadPerson(wait.dataset.personLoad).finally(() => main.setAttribute('data-ready', ''));
+  else main.setAttribute('data-ready', '');
 }
 
 // Funnel rows: the coloured part is who got this far; red, after a 2 pixel gap, is who left since the step before.
@@ -175,11 +177,11 @@ function bars(rows, opts = {}) {
 }
 const head = (title, sub) => `<div class="card-head"><h2>${esc(title)}</h2>${sub ? `<div class="card-sub">${esc(sub)}</div>` : ''}</div>`;
 const NONE = '<div class="state">Nothing yet</div>';
-// "N left" shows only where it fits, with at least 8 pixels free on each side.
+// "N left" shows only where it fits, with at least 5 pixels free on each side (the design's Growth funnel leaves about 7).
 function fitLeftLabels() {
   document.querySelectorAll('.bar .left').forEach((el) => {
     el.innerHTML = `<span>${esc(el.dataset.left + ' left')}</span>`;
-    if (el.firstChild.offsetWidth + 16 > el.clientWidth) el.textContent = '';
+    if (el.firstChild.offsetWidth + 10 > el.clientWidth) el.textContent = '';
   });
 }
 new MutationObserver(() => fitLeftLabels()).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['data-ready'] });
@@ -378,7 +380,7 @@ DRAW.money = () => {
       const [colour, words, icon] = R.journeyState(j), id = 'trial-' + i, extra = i >= SHOW ? ' data-extra="trials" hidden' : '';
       const ends = !j.trial ? 'No free days' : j.ends_at && new Date(j.ends_at).getTime() > m.now && !j.ended_at ? R.day(j.ends_at) : 'Ended';
       return `<tr${extra}><td class="l"><button type="button" class="prob" data-todo aria-expanded="false" aria-controls="${id}">${esc(R.planName(j))}</button></td><td class="l">${esc(ends)}</td><td class="l">${chip(colour, words, icon)}</td></tr>` +
-        `<tr class="do" id="${id}" hidden><td colspan="3">${R.journeyDetails(j, m.now).map(([k, v]) => `<div><b>${esc(k)}:</b> ${esc(v)}</div>`).join('')}</td></tr>`;
+        `<tr class="do" id="${id}" hidden><td colspan="3">${R.journeyDetails(j, m.now).map(([k, v]) => `<div><b>${esc(k)}:</b> ${esc(v)}</div>`).join('')}${j.person ? `<div><a href="#people?p=${esc(j.person)}">Everything they did</a></div>` : ''}</td></tr>`;
     }).join('');
     const warn = m.unconfirmed.length ? `<div class="warn-line">${svg(ICON.warn, 18)}<span>${esc(`Apple has not confirmed ${m.unconfirmed.length === 1 ? '1 trial' : m.unconfirmed.length + ' trials'} that started over an hour ago: ${m.unconfirmed.map((j) => j.person || j.account).join(', ')}.`)}</span></div>` : '';
     return `<section class="card">${head('Every trial', 'Newest first')}${warn}` +
@@ -391,6 +393,158 @@ DRAW.money = () => {
     '<div class="row">' + safe(doors, 'Which door people came through') + safe(trials, 'Every trial') + '</div>' +
     (plat !== 'web' ? safe(stops, 'Why buying stopped on the iPhone') : '') +
     moreRow('money', 'Revenue by day, Plans, Paywall pages, Who buys, Why they stopped, What Apple reports, What they told the web onboarding');
+};
+
+// ---------- People (OD05People)
+// The list is drawn on its own when the filter, the search or Show more changes, so typing keeps its place.
+let peopleFilter = 'everyone', peopleQuery = '', peopleShown = 10, personId = null;
+const PERSON_CACHE = {};
+const PICON = { open: PAGES[0].icon, mic: PAGES[1].icon, ok: ICON.ok, no: ICON.no, pay: PAGES[2].icon, person: PAGES[4].icon, back: PAGES[5].icon,
+  bell: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21a2 2 0 0 0 4 0', phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z' };
+function peopleRows() {
+  const P = R.people3(D, peopleFilter), q = peopleQuery.trim().toUpperCase();
+  return { P, rows: q ? P.all.filter((r) => r.id.startsWith(q)) : P.rows };
+}
+function peopleListHTML() {
+  const { P, rows } = peopleRows(), q = peopleQuery.trim();
+  const list = rows.slice(0, peopleShown).map((r) => `<button type="button" class="prow3" data-person="${esc(r.id)}" aria-pressed="${r.id === personId}">` +
+    `<span class="pav ${r.colour}">${svg(PICON.person, 21)}</span><span class="ptext"><span class="pt">${esc(r.title)}</span><span class="ps">${esc(r.sub)}</span></span>` +
+    `<span class="pright"><span class="pn">${esc(r.count)}</span><span class="pw">${esc(r.when)}</span></span></button>`).join('');
+  const none = q ? `<div class="state">Nobody here has a code that starts with ${esc(q.toUpperCase())}. Press Enter to look them up anyway.</div>` : NONE;
+  return `<div class="card-head"><h2>${esc(q ? 'Codes starting ' + q.toUpperCase() : P.name)}</h2><div class="card-sub">${esc(q ? R.people(rows.length) : P.sub)}</div></div>` +
+    (rows.length ? `<div class="plist">${list}</div>` + (rows.length > peopleShown ? `<button type="button" class="link-btn" data-more-people>Show more, ${esc(R.fmt(rows.length - peopleShown))} left</button>` : '') : none);
+}
+function personHTML(id, A, row) {
+  if (!A) return `<div class="card-head"><h2>${esc(id)}</h2><div class="card-sub">Loading…</div></div>`;
+  if (A.error) return `<div class="card-head"><h2>${esc(id)}</h2><div class="card-sub">${esc(A.error)}</div></div>`;
+  const steps = R.personSteps(A), SHOW = 12;
+  let lastDay = '';
+  const body = steps.map((s, i) => {
+    const day = s.day && s.day !== lastDay ? `<li class="step-day"${i >= SHOW ? ' data-extra="steps" hidden' : ''}>${esc(s.day)}</li>` : '';
+    lastDay = s.day || lastDay;
+    const line = steps.length < 2 ? '' : `<span class="sline${i === 0 ? ' sl-top' : ''}${i === steps.length - 1 ? ' sl-end' : ''}"></span>`;
+    return day + `<li class="step"${i >= SHOW ? ' data-extra="steps" hidden' : ''}>${line}<span class="st">${esc(s.time)}</span><span class="sdot ${s.kind}">${svg(PICON[s.icon] || ICON.watch, 18)}</span><span class="sx">${esc(s.text)}</span></li>`;
+  }).join('');
+  return `<div class="card-head"><h2>${esc(id)}</h2><div class="card-sub">${esc(R.personLine(A, row))}</div></div>` +
+    (steps.length ? `<ol class="steps">${body}</ol>` + (steps.length > SHOW ? `<button type="button" class="link-btn" data-showall="steps">Show all ${steps.length}</button>` : '') : '<div class="state">No moment to show yet.</div>');
+}
+// The old page's full list, one line per event, kept so nothing is lost.
+function everyEvent(E) {
+  let last = '', h = '';
+  for (const x of E) {
+    const t = new Date(x.ts), d = t.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Dubai' });
+    if (d !== last) { h += `<div class="dayh">${esc(d)}</div>`; last = d; }
+    const bad = !!x.error || /fail|error|denied|refused/.test(x.event + ' ' + (x.detail || ''));
+    h += `<div class="ev${bad ? ' bad' : ''}"><span>${esc(R.time(x.ts))}</span><span class="w">${x.channel === 'web' ? 'WEB' : 'IPHONE'}</span><span class="x">${esc(String(x.event).replace(/_/g, ' ') + (x.detail ? ', ' + String(x.detail).replace(/[._]/g, ' ') : '') + (x.error ? ', ' + R.errName(x.error) : ''))}</span></div>`;
+  }
+  return `<div class="evlist">${h}</div>`;
+}
+async function loadPerson(id) {
+  personId = id;
+  const box = $('person');
+  const row = R.people3(D, 'everyone').all.find((r) => r.id === id);
+  const show = (A) => {
+    if (!$('person') || personId !== id) return;
+    $('person').innerHTML = personHTML(id, A, row);
+    const mb = $('more-people');
+    if (mb && !mb.hidden) mb.innerHTML = safe(MORE.people, 'More numbers');
+  };
+  const c = PERSON_CACHE[id];
+  if (c && Date.now() - c.at < 60000) return show(c.A);
+  if (box) show(null);
+  let A;
+  try {
+    const r = await fetch(FN + '?person=' + encodeURIComponent(id) + '&limit=1000', { headers: { Authorization: 'Basic ' + btoa('owner:' + store.get('an.owner.pw', '')) }, cache: 'no-store' });
+    A = r.ok ? await r.json() : { error: r.status === 400 ? 'That is not a person code.' : 'The server said ' + r.status + '.' };
+  } catch (e) { A = { error: 'Could not reach the server.' }; }
+  if (!A.error) PERSON_CACHE[id] = { A, at: Date.now() };
+  show(A);
+}
+// The old page's "one person" card: every event, iPhone and web, for the person chosen above.
+MORE.people = () => {
+  const c = personId && PERSON_CACHE[personId], A = c && c.A, events = arr(A && A.events);
+  const sub = A ? `${R.fmt(A.total || events.length)} events${A.signed_in ? ', every device of the account' : ', this device only'}` : 'Choose a person above';
+  return `<section class="card">${head(personId ? 'Every event, ' + personId : 'Every event', sub)}${events.length ? everyEvent(events) : NONE}</section>` + MORE.later();
+};
+DRAW.people = () => {
+  const P = R.people3(D, peopleFilter);
+  const want = (location.hash.split('?p=')[1] || '').toUpperCase().replace(/[^A-Z0-9-]/g, '');
+  if (want) personId = want;
+  if (!personId || (!want && !P.all.some((r) => r.id === personId))) personId = (P.rows[0] || P.all[0] || {}).id || null;
+  const legend = [['red', 'Problem or lost'], ['amber', 'Watch'], ['green', 'Good'], ['grey', 'Left quietly']];
+  const tools = `<div class="filters ptools">${seg(R.PEOPLE_FILTERS, peopleFilter, 'pf', 'Which people')}` +
+    `<input id="find" class="find" type="search" aria-label="Find a person by code" placeholder="Find a person by code" autocomplete="off" spellcheck="false" value="${esc(peopleQuery)}" maxlength="40"></div>`;
+  const head = PHONE.matches
+    ? `<header><h1 class="title">${esc(P.title)}</h1><div class="subtitle">${esc(P.subtitle)}</div>${tools}</header>`
+    : `<header><div class="title-row"><h1 class="title">${esc(P.title)}</h1>${P.sample ? '<span class="tag">Sample people</span>' : ''}<span class="grow"></span>` +
+      `<div class="legend">${legend.map(([c, w]) => `<span><i style="background:var(--${c})"></i>${esc(w)}</span>`).join('')}</div></div><div class="subtitle psub">${esc(P.subtitle)}</div>${tools}</header>`;
+  return head +
+    '<div class="row">' + safe(() => `<section class="card plistcard" id="plist" style="flex:593 1 593px">${peopleListHTML()}</section>`, 'People') +
+    `<section class="card" id="person" style="flex:523 1 523px" aria-live="polite"${personId ? ` data-person-load="${esc(personId)}"` : ''}>${personId ? personHTML(personId, null) : '<div class="card-head"><h2>One person</h2></div>' + NONE}</section></div>` +
+    moreRow('people', 'What people told us, Countries, Languages, Devices and iOS versions');
+};
+document.addEventListener('click', (e) => {
+  const f = e.target.closest('[data-pf]');
+  if (f) { peopleFilter = f.dataset.pf; peopleShown = 10; document.querySelectorAll('[data-pf]').forEach((b) => b.setAttribute('aria-pressed', String(b === f))); $('plist').innerHTML = peopleListHTML(); return; }
+  const m = e.target.closest('[data-more-people]');
+  if (m) { peopleShown += 10; $('plist').innerHTML = peopleListHTML(); return; }
+  const p = e.target.closest('[data-person]');
+  if (p) { document.querySelectorAll('[data-person]').forEach((b) => b.setAttribute('aria-pressed', String(b === p))); loadPerson(p.dataset.person); if (PHONE.matches || innerWidth < 900) $('person').scrollIntoView({ block: 'start' }); }
+});
+document.addEventListener('input', (e) => { if (e.target.id === 'find') { peopleQuery = e.target.value; peopleShown = 10; $('plist').innerHTML = peopleListHTML(); } });
+document.addEventListener('keydown', (e) => {
+  if (e.target.id !== 'find' || e.key !== 'Enter') return;
+  e.preventDefault();
+  const v = e.target.value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+  if (v.length >= 6) loadPerson(v);
+});
+
+// ---------- Coming back (OD06ComingBack)
+DRAW['coming-back'] = () => {
+  const c = R.comingBack(D, plat);
+  const notLive = '<div class="state">Not live yet. It fills in once the server counts it.</div>';
+  const cols = () => {
+    const max = Math.max(1, ...c.groups.map((g) => g.share || 0));
+    return `<div class="cols">${c.groups.map((g) => `<div class="col" title="${esc(g.label)}: ${g.back} of ${g.people}"><div class="col-pct">${g.share == null ? '' : g.share + '%'}</div>` +
+      `<div class="col-bar" style="height:${g.share == null ? 0 : Math.max(2, Math.round((125 * g.share) / max))}px;background:var(--${g.colour})"></div></div>`).join('')}</div>` +
+      `<div class="col-labels">${c.groups.map((g) => `<div><div class="col-name">${esc(g.label)}</div><div class="col-sub">${esc(R.fmt(g.back) + ' of ' + R.fmt(g.people))}</div></div>`).join('')}</div>`;
+  };
+  const back = () => `<section class="card" style="flex:659 1 659px">${head('Back the next day', c.groupsSub)}${!c.live ? notLive : c.groups.some((g) => g.people) ? cols() : NONE}</section>`;
+  const reminders = () => `<section class="card" style="flex:457 1 457px">${head('Reminders', 'The main way back')}` +
+    (c.reminders ? `<div class="big36 t-${c.reminders.colour === 'grey' ? 'muted' : c.reminders.colour}">${esc(R.fmt(c.reminders.opened))}</div><div class="sub gap6">people, about, ever opened one</div>` : notLive) +
+    (plat === 'all' ? `<div class="rule tight"></div>${head('Web')}${c.web ? `<div class="line16">${esc(`${R.fmt(c.web.back)} of ${R.fmt(c.web.people)} ${c.web.people === 1 ? 'person' : 'people'} came back the next day.`)}</div>` : notLive}` : '') + '</section>';
+  const pchip = (x) => `<span class="chip ${x.colour} nochip-ic">${esc(x.text)}</span>`;
+  const weeks = () => `<section class="card" style="flex:604 1 604px">${head('Week by week', 'People by the week they first opened the app')}` +
+    (c.weeks.length ? table(['Week of', 'New people', 'Back next day', 'Second note in a week'], c.weeks.map((w) => [esc(w.week), esc(R.fmt(w.people)), pchip(w.back), pchip(w.second)])) +
+      (c.weekNote ? `<div class="week-note">${esc(c.weekNote)}</div>` : '') : NONE) + '</section>';
+  const exits = () => `<section class="card bars38" style="flex:512 1 512px;--lw:120px">${head('Last screen before they left', c.exitSub)}${c.exits.length ? bars(c.exits, { colour: 'red' }) : NONE}` +
+    (c.exitNote ? `<div class="note15">${esc(c.exitNote)}</div>` : '') + '</section>';
+  return header(c.title, c.subtitle, c.legend) +
+    '<div class="row">' + safe(back, 'Back the next day') + (plat !== 'web' ? safe(reminders, 'Reminders') : '') + '</div>' +
+    '<div class="row">' + (plat !== 'web' ? safe(weeks, 'Week by week') : '') + safe(exits, 'Last screen before they left') + '</div>' +
+    (plat === 'web' ? '<div class="note">Week by week and Reminders count the iPhone only. Choose All or iPhone to see them.</div>' : '') +
+    moreRow('coming-back', 'Every week, Back after a week and a month, Visits and days active, When they use it, Features in use, The first screens');
+};
+
+// ---------- Growth (OD07Growth)
+DRAW.growth = () => {
+  const g = R.growth(D, plat);
+  const legend = [['blue', 'People'], ['teal', 'Web'], ['red', 'Left or failed'], ['amber', 'Watch']]
+    .filter(([c]) => !(plat === 'web' && c === 'blue') && !(plat === 'iphone' && c === 'teal'));
+  const stat = (big, colour, words) => `<div><div class="big36 t-${colour}">${esc(big)}</div><div class="sub gap6">${esc(words)}</div></div>`;
+  const ads = () => `<section class="card">${head('Apple Ads', g.ads.sub)}` +
+    (g.ads.any ? `<div class="pair">${stat(R.fmt(g.ads.installs), 'blue', g.ads.installs === 1 ? 'install' : 'installs')}${g.ads.each ? stat(g.ads.each, 'blue', 'for each one') : ''}${stat(g.ads.spend, 'blue', 'spent')}</div>` : '<div class="state">No ads ran in this period.</div>') + '</section>';
+  const e = g.emails;
+  const emails = () => `<section class="card">${head('Emails', e ? `${R.fmt(e.sent)} sent${plat !== 'all' ? ', iPhone and web together' : ''}` : '')}` +
+    (e ? `<div class="pair">${stat(R.fmt(e.clicked), e.clickColour, e.clicked === 1 ? 'click' : 'clicks')}${stat(R.fmt(e.out), e.outColour, 'unsubscribed')}${stat(R.fmt(e.bought), e.boughtColour, 'bought')}</div>` : NONE) + '</section>';
+  const visitors = () => `<section class="card bars38" style="flex:624 1 624px;--lw:180px">${head('Website visitors', g.visitorsSub)}${g.visitors.length && g.visitors[0].n ? funnel(g.visitors, 'teal') : NONE}</section>`;
+  const sources = () => `<section class="card" style="flex:492 1 492px">${head('Where web visitors come from')}` +
+    (g.sourcesEarly ? `<div class="early"><span class="early-ic">${svg(ICON.watch, 24)}</span><div><div class="early-t">Too early to say</div><div class="sub">${esc(g.sourcesSince)}</div></div></div>`
+      : `<div class="bars38" style="--lw:190px">${g.sources.length ? bars(g.sources, { colour: 'teal' }) : NONE}</div>`) + '</section>';
+  return header(g.title, g.subtitle, legend) +
+    '<div class="row">' + (plat !== 'web' ? safe(ads, 'Apple Ads') : '') + safe(emails, 'Emails') + '</div>' +
+    (plat !== 'iphone' ? '<div class="row">' + safe(visitors, 'Website visitors') + safe(sources, 'Where web visitors come from') + '</div>' : '') +
+    moreRow('growth', 'New people per day, Downloads by country, Ratings and reviews, Search terms to block or add, Every email campaign');
 };
 
 if (store.get('an.owner.pw', '')) load(); else gate();
