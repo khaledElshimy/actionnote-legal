@@ -278,3 +278,32 @@ main>.card{flex:none}
 .note15{font-size:15px;font-weight:600;color:var(--muted);line-height:1.45;margin-top:15px}
 @media (max-width:599px){.ptools .seg{flex-wrap:wrap;overflow:visible;border-radius:22px}.ptools .seg button{padding:0 13px}}
 @media (max-width:599px){.ps{white-space:normal;overflow:visible}}
+
+/* ---------- More numbers (stage 4): the old cards in the new look */
+.mtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.mtiles+*{margin-top:18px}
+.mtile{background:var(--raised);border-radius:18px;padding:14px 16px}
+.mtile-val{font-family:Archivo,sans-serif;font-weight:900;letter-spacing:-.02em;font-size:26px;line-height:1.15;margin:4px 0 2px}
+.mrow{flex-wrap:wrap}
+.mrow>.card{flex:1 1 380px;min-width:0}
+.mcard .tbl-wrap{overflow-x:auto}
+.mcard.wide .tbl td{font-size:14px}
+.mcharts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.mchart-name{font-size:15px;font-weight:700;margin-bottom:6px}
+.mchart{width:100%;height:auto;display:block}
+.mchart .grid{stroke:var(--line);stroke-width:1}
+.mchart .ax{fill:var(--muted);font:600 12px Inter,system-ui,sans-serif}
+.mlegend{margin-top:8px}
+.mseg{flex-wrap:wrap;margin-bottom:14px;align-self:flex-start}
+.pb{display:inline-flex;align-items:center;gap:8px}
+.pb i{display:inline-block;height:10px;border-radius:3px;background:var(--blue)}
+.hc{display:inline-block;min-width:46px;padding:3px 8px;border-radius:8px;text-align:center}
+.heat{display:grid;grid-template-columns:44px repeat(24,minmax(10px,1fr));gap:3px;font-size:12px;font-weight:700;color:var(--muted)}
+.heat i{display:block;height:18px;border-radius:3px}
+.heat .hh{text-align:center}
+.sk text{fill:var(--text);font:600 12px Inter,system-ui,sans-serif}
+.sk .n{fill:var(--muted)}
+.fb{padding:10px 0;border-top:1px solid var(--line);font-size:15px;font-weight:600;line-height:1.45}
+.fb:first-of-type{border-top:0}
+@media (max-width:599px){.mtiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mtile{padding:12px 14px}.mtile-val{font-size:22px}}
+@media (max-width:899px){.mrow{flex-direction:column}.heat{grid-template-columns:34px repeat(24,minmax(6px,1fr));font-size:10px}}

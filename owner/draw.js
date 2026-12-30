@@ -156,9 +156,9 @@ function funnel(steps, colour, opts = {}) {
   const first = num(steps[0] && steps[0].n), scale = num(opts.scale) || first;
   return steps.map((s, i) => {
     const n = num(s.n), prev = i ? num(steps[i - 1].n) : n;
-    const w = scale ? (100 * n) / scale : 0, share = first ? (100 * n) / first : 0;
+    const w = scale ? Math.min(100, (100 * n) / scale) : 0, share = first ? (100 * n) / first : 0;
     const left = i && prev > n && !opts.noRed && opts.noRedOn !== s.key ? prev - n : 0;
-    const lw = scale ? (100 * left) / scale : 0;
+    const lw = scale ? Math.min(100 - w, (100 * left) / scale) : 0;
     const red = left ? `<span class="left" style="left:calc(${w.toFixed(1)}% + 2px);width:calc(${lw.toFixed(1)}% - 2px)" title="Left before this step: ${left}" data-left="${left}">${esc(left + ' left')}</span>` : '';
     return `<div class="bar-row" title="${esc(s.label)}: ${n}"><span class="bar-label">${esc(s.label)}</span>` +
       `<span class="bar"><span class="track"></span><span class="got" style="width:${w.toFixed(1)}%;background:var(--${colour});${left ? '' : 'border-radius:0 4px 4px 0'}"></span>${red}</span>` +
@@ -169,7 +169,7 @@ function funnel(steps, colour, opts = {}) {
 function bars(rows, opts = {}) {
   const max = num(opts.total) || Math.max(1, ...rows.map((r) => num(r.n)));
   return rows.map((r) => {
-    const w = (100 * num(r.n)) / max;
+    const w = Math.min(100, (100 * num(r.n)) / max);
     return `<div class="bar-row" title="${esc(r.label)}: ${num(r.n)}"><span class="bar-label">${esc(r.label)}</span>` +
       `<span class="bar"><span class="track"></span><span class="got" style="width:${w.toFixed(1)}%;background:var(--${r.colour || opts.colour});border-radius:0 4px 4px 0"></span></span>` +
       `<span class="bar-n">${fmt(r.n)}</span>${opts.pct ? `<span class="bar-pct">${Math.round(w)}%</span>` : ''}${r.note != null ? `<span class="bar-note">${esc(r.note)}</span>` : ''}</div>`;
@@ -281,17 +281,8 @@ function more(btn, open) {
   if (open && !body.dataset.drawn) { body.innerHTML = safe(() => (MORE[btn.dataset.more] || MORE.later)(), 'More numbers'); body.dataset.drawn = '1'; }
 }
 const MORE = {};
-MORE.later = () => '<section class="card"><div class="state">These numbers are still on the <a href="previous/">previous page</a>. They move here in stage 4.</div></section>';
-MORE.overview = () => {
-  const J = D.jobs || {}, NAME = { app_store: 'App Store sales', apple_ads: 'Apple Ads', dashboard: 'These numbers' }, now = R.now(D);
-  const rows = Object.entries(J).filter(([, x]) => x).map(([k, x]) => {
-    const h = (now - Date.parse(x.ts)) / 3600000, max = k === 'dashboard' ? 0.5 : 36;
-    const c = x.ok === false ? chip('red', 'Failing') : h > max ? chip('amber', 'Late') : chip('green', 'Working', 'ok');
-    return [esc(NAME[k] || k), esc(R.ago(x.ts, now)), c, esc(x.error || '')];
-  });
-  return `<section class="card"><div class="card-head"><h2>Data feeds</h2><div class="card-sub">When each copy last ran</div></div>` +
-    (rows.length ? table(['Feed', 'Last run', 'State', 'Message'], rows, ['l', 'l', 'l', 'l']) : '<div class="state">Nothing yet</div>') + '</section>' + MORE.later();
-};
+MORE.later = () => NONE;
+// Each page's More numbers are in more.js.
 
 DRAW.problems = () => {
   const list = R.problemList(D);
@@ -460,12 +451,6 @@ async function loadPerson(id) {
   if (!A.error) PERSON_CACHE[id] = { A, at: Date.now() };
   show(A);
 }
-// The old page's "one person" card: every event, iPhone and web, for the person chosen above.
-MORE.people = () => {
-  const c = personId && PERSON_CACHE[personId], A = c && c.A, events = arr(A && A.events);
-  const sub = A ? `${R.fmt(A.total || events.length)} events${A.signed_in ? ', every device of the account' : ', this device only'}` : 'Choose a person above';
-  return `<section class="card">${head(personId ? 'Every event, ' + personId : 'Every event', sub)}${events.length ? everyEvent(events) : NONE}</section>` + MORE.later();
-};
 DRAW.people = () => {
   const P = R.people3(D, peopleFilter);
   const want = (location.hash.split('?p=')[1] || '').toUpperCase().replace(/[^A-Z0-9-]/g, '');
