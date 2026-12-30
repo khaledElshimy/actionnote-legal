@@ -1,6 +1,6 @@
 // Rules that write the owner page (PROMPT.md section 6): plain functions over the server's answer,
-// with tests in the private NotoMix repo. The only fixed numbers here are the goals and the
-// version that first had the simple screens.
+// with tests in the private NotoMix repo. The only fixed numbers here are the goals, the version
+// that first had the simple screens, and the thresholds the old page's rules already used.
 (function (root) {
   'use strict';
   const R = {};
@@ -10,17 +10,33 @@
   R.SIMPLE_VERSION = '2.5';
   R.TOO_FEW = 20;
   const TZ = 'Asia/Dubai';
-  const DAY = 86400000;
+  const DAY = 86400000, HOUR = 3600000;
 
   R.esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   R.num = (v) => Number(v || 0);
   R.fmt = (v) => { v = R.num(v); return v >= 10000 ? (v / 1000).toFixed(v >= 100000 ? 0 : 1) + 'k' : v.toLocaleString('en-US'); };
   R.pc = (a, b) => (R.num(b) ? Math.round((100 * R.num(a)) / R.num(b)) : null);
   R.people = (n) => (R.num(n) === 1 ? '1 person' : R.fmt(n) + ' people');
+  R.usd = (v) => { v = R.num(v); return '$' + (v < 10 ? v.toFixed(2) : Math.round(v).toLocaleString('en-US')); };
+  // A monthly amount: whole dollars when it is whole, "$0" when nothing.
+  R.month = (v) => { v = R.num(v); return Number.isInteger(v) ? '$' + v.toLocaleString('en-US') : R.usd2(v); };
+  R.usd2 = (v) => '$' + R.num(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const date = (t) => (t ? new Date(String(t).length === 10 ? t + 'T12:00:00Z' : t) : null);
   R.day = (t) => (t ? date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: TZ }) : 'Not recorded');
   R.time = (t) => date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TZ });
+  // "Now" is the moment the numbers were copied, so the page reads the same whenever it is opened.
   R.now = (D) => (D && D.refreshed_at ? date(D.refreshed_at).getTime() : Date.now());
+  R.ago = (t, now) => {
+    if (!t) return 'never';
+    const m = Math.round((now - date(t).getTime()) / 60000);
+    return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 2880 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago';
+  };
+  // App versions in number order: 2.10 comes after 2.9.
+  R.vcmp = (a, b) => {
+    const x = String(a || '0').split('.').map(Number), y = String(b || '0').split('.').map(Number);
+    for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; }
+    return 0;
+  };
 
   R.updatedLine = (D) => (D && D.refreshed_at ? `Updated ${R.day(D.refreshed_at)}, ${R.time(D.refreshed_at)}` : 'Not updated yet');
 
@@ -34,6 +50,7 @@
 
   // Words for a period: "since 2.0", "in the last 7 days".
   const PERIOD = { since2: 'since 2.0', '24h': 'in the last 24 hours', '7d': 'in the last 7 days', '30d': 'in the last 30 days' };
+  R.period = (D) => PERIOD[D && D.window] || PERIOD.since2;
   const range = (from, to) => {
     if (!from || !to) return '';
     const a = R.day(from), b = R.day(to);
@@ -49,95 +66,432 @@
     quota_exceeded: 'no plan or the limit was reached', too_large: 'the file was too large', timeout: 'it took too long',
   };
   R.reasonSentence = (e) => REASON[e] || String(e || 'unknown').replace(/_/g, ' ');
+  // Reasons as a name, from the old page (ERN), without dashes.
+  const ERN = {
+    network: 'No connection', server_unavailable: 'Server unavailable', quota_exceeded: 'Free notes used up', invalid_input: 'Unreadable or too many tries',
+    audio_missing: 'Recording missing', no_speech: 'Nothing heard', silent_local: 'Silent recording', ondevice_failed: 'Phone transcription failed',
+    ondevice_unavailable: 'Phone transcription unavailable', ondevice_crashed: 'Phone transcription crashed', too_large: 'File too large',
+    cloud_unreachable: 'Server unreachable', interrupted: 'Interrupted', minutes_exhausted: 'Meeting minutes used up', plan_excludes: 'Not in their plan',
+    rate_limited: 'Too many at once', mic_start: 'Microphone would not start', mic_denied: 'Microphone not allowed',
+  };
+  R.errName = (e) => ERN[e] || String(e || 'unknown').replace(/_/g, ' ');
+  // Problem names on the Problems page.
+  const PNAME = { network: 'No network', server_unavailable: 'Server unavailable', mic_start: 'Microphone did not start', no_products: 'Prices did not load', too_large: 'File too large' };
+  const pname = (e) => { const n = PNAME[e] || R.errName(e); return n.charAt(0).toUpperCase() + n.slice(1); };
+  // Errors that stop a note or a payment (section 6, Not fixed). A person's own connection never does.
+  const BLOCKS = new Set(['server_unavailable', 'cloud_unreachable', 'audio_missing', 'ondevice_failed', 'ondevice_crashed', 'ondevice_unavailable', 'mic_start', 'no_products', 'invalid_input']);
+  const PAYMENT = new Set(['no_products']);
 
-  const paying = (D) => R.num(D.revenue && D.revenue.apple && D.revenue.apple.paying) + R.num(D.revenue && D.revenue.web && D.revenue.web.paying);
+  R.DEV = {
+    'iPhone12,1': 'iPhone 11', 'iPhone12,3': 'iPhone 11 Pro', 'iPhone12,5': 'iPhone 11 Pro Max', 'iPhone12,8': 'iPhone SE (2nd gen)', 'iPhone13,1': 'iPhone 12 mini',
+    'iPhone13,2': 'iPhone 12', 'iPhone13,3': 'iPhone 12 Pro', 'iPhone13,4': 'iPhone 12 Pro Max', 'iPhone14,4': 'iPhone 13 mini', 'iPhone14,5': 'iPhone 13',
+    'iPhone14,2': 'iPhone 13 Pro', 'iPhone14,3': 'iPhone 13 Pro Max', 'iPhone14,6': 'iPhone SE (3rd gen)', 'iPhone14,7': 'iPhone 14', 'iPhone14,8': 'iPhone 14 Plus',
+    'iPhone15,2': 'iPhone 14 Pro', 'iPhone15,3': 'iPhone 14 Pro Max', 'iPhone15,4': 'iPhone 15', 'iPhone15,5': 'iPhone 15 Plus', 'iPhone16,1': 'iPhone 15 Pro',
+    'iPhone16,2': 'iPhone 15 Pro Max', 'iPhone17,1': 'iPhone 16 Pro', 'iPhone17,2': 'iPhone 16 Pro Max', 'iPhone17,3': 'iPhone 16', 'iPhone17,4': 'iPhone 16 Plus',
+    'iPhone17,5': 'iPhone 16e', 'iPhone18,1': 'iPhone 17 Pro', 'iPhone18,2': 'iPhone 17 Pro Max', 'iPhone18,3': 'iPhone 17', 'iPhone18,4': 'iPhone Air',
+  };
+  R.devName = (d) => {
+    if (!d || d === '?') return 'an unknown phone';
+    if (R.DEV[d]) return R.DEV[d];
+    if (/^iPad/.test(d)) return `iPad (${d})`;
+    const w = /^web\.([^.]+)\.(.+)$/.exec(d);
+    return w ? `Web, ${w[1]} on ${w[2]}` : d;
+  };
+  const DOOR = {
+    upgrade: 'Pro offer (Today, menu)', record_limit: 'Free notes used up', now_pro: 'After a purchase', settings_plan: 'Settings, plan',
+    meeting_organize: 'Meeting minutes used up', capture_paused: 'Paused capture', after_notes: 'After the third note', today_banner: 'Today banner',
+    polish: 'Polish', onboarding: 'End of onboarding', upload_limit: 'File too long', more_minutes: 'More minutes', win_back: 'Next day reminder',
+  };
+  R.doorName = (d) => DOOR[d] || (/^gate_/.test(d || '') ? 'Pro feature: ' + d.slice(5).replace(/_/g, ' ') : String(d || '').replace(/_/g, ' '));
+  const ONBN = {
+    hi: 'Hello', name: 'Name', fills: 'What fills the day', help: 'What to help with', way: 'How they capture', routine: 'Routine', keep: 'What to keep',
+    prayer: 'Prayer times', style: 'Planning style', remind: 'Reminders', voice: 'Try voice', setup: 'Setup ready', day: 'Their day', promises: 'Trial promises', paywall: 'Paywall',
+  };
+  const COUNTRY = { SA: 'Saudi Arabia', EG: 'Egypt', AE: 'the UAE', US: 'the United States', KZ: 'Kazakhstan', UZ: 'Uzbekistan', QA: 'Qatar', KW: 'Kuwait', FR: 'France', IN: 'India', CZ: 'Czechia', GB: 'the United Kingdom', DE: 'Germany', JO: 'Jordan', BH: 'Bahrain', OM: 'Oman' };
+  const A3 = { SAU: 'SA', EGY: 'EG', ARE: 'AE', USA: 'US', KAZ: 'KZ', UZB: 'UZ', QAT: 'QA', KWT: 'KW', FRA: 'FR', IND: 'IN', CZE: 'CZ', GBR: 'GB', DEU: 'DE', JOR: 'JO', BHR: 'BH', OMN: 'OM' };
+  const country = (c) => COUNTRY[A3[c] || c] || c;
+
+  const paying = (D, plat) => {
+    const r = D.revenue || {}, a = R.num(r.apple && r.apple.paying), w = R.num(r.web && r.web.paying);
+    return plat === 'iphone' ? a : plat === 'web' ? w : a + w;
+  };
   const step = (D, s) => { const x = (D.onboarding || []).find((o) => o.step === s); return x ? R.num(x.installs) : 0; };
+  const outcomes = (D) => (D.quality && D.quality.outcomes) || {};
+  // Retention from finished weeks only: a week counts once it started more than 8 days before the numbers were copied.
+  R.finishedWeeks = (D) => {
+    const cut = R.now(D) - 8 * DAY;
+    const w = (D.retention || []).filter((r) => date(r.week).getTime() < cut);
+    return { installs: w.reduce((a, r) => a + R.num(r.installs), 0), d1: w.reduce((a, r) => a + R.num(r.came_back_d1), 0), d7: w.reduce((a, r) => a + R.num(r.came_back_d7), 0) };
+  };
 
-  R.overview = (D) => {
+  R.overview = (D, plat) => {
     const k = D.kpis || {};
-    const newP = R.num(k.new_installs), act = R.num(k.activated), pay = paying(D);
+    const newP = R.num(k.new_installs), act = R.num(k.activated), pay = paying(D, plat);
     let title;
     if (newP < R.TOO_FEW) title = 'Too few people to say yet';
     else {
       const first = act ? `1 in ${Math.max(1, Math.round(newP / act))} gets a first note.` : 'Nobody gets a first note yet.';
       title = `${first} ${pay ? `${R.people(pay)} pay.` : 'Nobody pays yet.'}`;
     }
-    const subtitle = `${R.fmt(newP)} new ${newP === 1 ? 'person' : 'people'} ${PERIOD[D.window] || PERIOD.since2}` + (D.since && D.refreshed_at ? `, ${range(D.since, D.refreshed_at)}` : '');
+    const short = `${R.fmt(newP)} new ${newP === 1 ? 'person' : 'people'} ${R.period(D)}`;
+    const subtitle = short + (D.since && D.refreshed_at ? `, ${range(D.since, D.refreshed_at)}` : '');
     const funnel = [
       ['app_first_open', 'Opened the app'], ['onboarding_get_started', 'Tapped Get started'], ['capture_chosen', 'Chose talk or type'],
       ['process_note_result_success', 'First note organized'], ['first_note_saved', 'Saved it'],
     ].map(([key, label]) => ({ key, label, n: step(D, key) }));
-    return { title, subtitle, funnel: funnel[0].n ? funnel : [] };
+    return { title, subtitle, short, funnel: funnel[0].n ? funnel : [] };
+  };
+
+  // ---------- Did the last release help? (versions, section 7)
+  // Adds up the versions before and from the first version with the simple screens.
+  R.release = (D) => {
+    if (!Array.isArray(D.versions)) return { live: false };
+    const sum = (rows) => rows.reduce((a, r) => {
+      for (const k of ['new', 'first', 'eligible', 'back', 'ended', 'organized', 'trials']) a[k] += R.num(r[k]);
+      return a;
+    }, { new: 0, first: 0, eligible: 0, back: 0, ended: 0, organized: 0, trials: 0 });
+    const before = sum(D.versions.filter((v) => R.vcmp(v.v, R.SIMPLE_VERSION) < 0));
+    const after = sum(D.versions.filter((v) => R.vcmp(v.v, R.SIMPLE_VERSION) >= 0));
+    const cell = (g, a, b, isCount) => {
+      if (g.new < R.TOO_FEW) return { waiting: true };
+      if (isCount) return { text: R.fmt(a) };
+      const p = R.pc(a, b);
+      return p == null ? { text: 'Nothing yet', muted: true } : { text: p + '%' };
+    };
+    const rows = [
+      ['First note', (g) => cell(g, g.first, g.new)],
+      ['Back the next day', (g) => cell(g, g.back, g.eligible)],
+      ['Notes that organize', (g) => cell(g, g.organized, g.ended)],
+      ['Free days started', (g) => cell(g, g.trials, 0, true)],
+    ].map(([label, f]) => ({ label, before: f(before), after: f(after) }));
+    return { live: true, rows, waiting: after.new < R.TOO_FEW, before, after };
+  };
+
+  // ---------- Goals
+  R.goals = (D, plat) => {
+    const k = D.kpis || {}, o = outcomes(D);
+    const g = (label, a, b, goal, title) => {
+      const share = R.num(b) >= R.TOO_FEW ? R.pc(a, b) : null;
+      return { label, a: R.num(a), b: R.num(b), goal, share, state: R.goal(share, goal), title };
+    };
+    const ret = R.finishedWeeks(D);
+    const reached = R.num(o.organized) + R.num(o.failed);
+    const r = D.revenue || {}, at = R.num(r.apple && r.apple.trials), wt = R.num(r.web && r.web.trials);
+    const trials = plat === 'iphone' ? at : plat === 'web' ? wt : at + wt;
+    const running = ((D.trial_list && D.trial_list.rows) || []).filter((t) => t.ends_at && (!t.state || t.state === 'running' || t.state === 'renewal_off') && date(t.ends_at).getTime() > R.now(D));
+    let ends = '';
+    if (running.length && plat !== 'web') {
+      const soonest = running.reduce((m, t) => (date(t.ends_at) < date(m.ends_at) ? t : m), running[0]);
+      const sameDay = running.filter((t) => R.day(t.ends_at) === R.day(soonest.ends_at)).length;
+      ends = `${sameDay === 1 ? 'One ends' : sameDay + ' end'} on ${R.day(soonest.ends_at)}.`;
+    }
+    const where = plat === 'web' ? 'web' : plat === 'iphone' || !wt ? 'App Store' : '';
+    const pay = paying(D, plat);
+    return {
+      firstNote: g('Get a first note', k.activated, k.new_installs, R.GOALS.firstNote),
+      backNextDay: g('Back the next day, iPhone', ret.d1, ret.installs, R.GOALS.backNextDay),
+      organize: g('Notes that organize', o.organized, reached, R.GOALS.organize),
+      paying: {
+        label: 'Paying', n: pay, trials, mrr: plat === 'iphone' ? R.num(r.apple && r.apple.mrr) : plat === 'web' ? R.num(r.web && r.web.mrr) : R.num(r.mrr),
+        state: pay ? { colour: 'green', word: 'Good' } : { colour: 'red', word: 'Nobody yet' },
+        lines: trials ? [`${R.fmt(trials)} ${where ? where + ' ' : ''}${trials === 1 ? 'trial' : 'trials'} so far.`, ends].filter(Boolean) : ['No trials yet.'],
+      },
+    };
   };
 
   // ---------- problems and their state (section 6)
   // Not fixed: stops someone from making a note or paying, seen in the last 3 days or last seen unknown.
-  // Looks fixed: not seen for 14 days. Watch: everything between. A person's own connection is never more than Watch.
+  // Looks fixed: not seen for 14 days, or only on versions older than the newest two.
+  // Watch: everything between. A person's own connection is never more than Watch.
   R.problemState = (p, now) => {
     const age = p.last ? (now - date(p.last).getTime()) / DAY : null;
     if (age != null && age >= 14) return 'green';
+    if (p.oldOnly) return 'green';
     if (p.ownConnection) return 'amber';
     if (p.blocks && (age == null || age <= 3)) return 'red';
     return 'amber';
   };
 
+  // The newest two app versions people use.
+  R.newestTwo = (D) => {
+    const vs = new Set();
+    ((D.audience && D.audience.versions) || []).forEach((v) => v.v && vs.add(v.v));
+    ((D.ios_ui && D.ios_ui.versions) || []).forEach((v) => v.version && vs.add(v.version));
+    return [...vs].sort((a, b) => R.vcmp(b, a)).slice(0, 2);
+  };
+
+  // Every problem, sorted by state, then by what hurts people now (the owner's choice, 30 December:
+  // the design's order), then people, then times. "hurt" is the Do these first score for the
+  // three that block people now; then slow notes, note errors, payment errors, limits, meetings, the website.
   R.problemList = (D) => {
     const now = R.now(D), out = [];
     const q = D.quality || {};
+    const newest = R.newestTwo(D);
+    const detail = D.errors_detail || [];
+    const versionsOf = (event, error) => [...new Set(detail.filter((x) => x.error === error && (!event || x.event === event)).map((x) => x.v).filter(Boolean))];
+
     const quota = (q.server_refusals || []).find((r) => r.error === 'quota_exceeded');
-    if (quota && R.num(quota.n)) out.push({ key: 'quota', name: 'Refused, no plan or limit reached', people: R.num(quota.people), times: R.num(quota.n), last: quota.last || null, v: quota.v || null, blocks: true });
+    if (quota && R.num(quota.n)) out.push({ key: 'quota', hurt: 130, name: 'Refused, no plan or limit reached', people: R.num(quota.people), times: R.num(quota.n), last: quota.last || null, v: quota.v || null, blocks: true,
+      todo: 'Check that nobody was stopped during their free days.', link: 'people' });
     const webFailed = R.num(D.paywall_web && D.paywall_web.failed);
     if (webFailed) {
       const ch = ((D.buyers && D.buyers.paywall && D.buyers.paywall.channels) || []).find((c) => c.ch === 'web');
-      out.push({ key: 'web_checkout', name: 'Web checkout fails', people: ch ? R.num(ch.failed) : null, times: webFailed, last: (D.paywall_web && D.paywall_web.failed_last) || null, reasons: (D.paywall_web && D.paywall_web.failed_reasons) || null, blocks: true });
+      out.push({ key: 'web_checkout', hurt: 120, name: 'Web checkout fails', people: ch ? R.num(ch.failed) : null, times: webFailed, last: (D.paywall_web && D.paywall_web.failed_last) || null,
+        reasons: (D.paywall_web && D.paywall_web.failed_reasons) || null, blocks: true, todo: 'Open the attempts under Money and check the error Paddle gave.', link: 'money' });
     }
     const nf = (D.attention || []).find((a) => a.kind === 'note_failures');
-    if (nf && R.num(nf.failed)) out.push({ key: 'notes_failed', name: 'Notes that failed, all reasons', people: R.num(nf.people), times: R.num(nf.failed), last: nf.last || null, reasons: nf.reasons || [], blocks: true });
-    out.forEach((p) => { p.state = R.problemState(p, now); });
+    if (nf && R.num(nf.failed)) out.push({ key: 'notes_failed', hurt: 110, name: 'Notes that failed, all reasons', people: R.num(nf.people), times: R.num(nf.failed), last: nf.last || null, reasons: nf.reasons || [], blocks: true,
+      todo: 'Fix the top reason first.', link: 'first-note' });
+
+    // Slow notes: the slowest 1 in 20 process-note calls, when they take longer than 30 seconds.
+    const pn = (q.functions || []).find((f) => f.fn === 'process-note');
+    if (pn && R.num(pn.p95_ms) > 30000) out.push({ key: 'slow', hurt: 100, name: `Slowest 1 in 20 notes take ${Math.round(R.num(pn.p95_ms) / 1000)} seconds`, people: null, times: null, last: null, blocks: false,
+      todo: 'Look at Server under More numbers: which step of process-note is slow.', link: 'problems' });
+
+    // Errors seen in the app, one row per reason.
+    const kinds = {};
+    (D.errors_kinds || []).forEach((e) => {
+      if (!e.error || e.error === 'quota_exceeded') return;
+      const k = kinds[e.error] || (kinds[e.error] = { error: e.error, events: [], n: 0, people: 0, last: null });
+      k.events.push(e.event); k.n += R.num(e.n); k.people = Math.max(k.people, R.num(e.people));
+      if (e.last && (!k.last || date(e.last) > date(k.last))) k.last = e.last;
+    });
+    Object.values(kinds).forEach((k) => {
+      const vs = [...new Set(k.events.flatMap((ev) => versionsOf(ev, k.error)))];
+      const oldOnly = vs.length > 0 && newest.length === 2 && vs.every((v) => R.vcmp(v, newest[1]) < 0);
+      out.push({ key: 'err_' + k.error, hurt: PAYMENT.has(k.error) ? 45 : 50, name: pname(k.error), people: k.people, times: k.n, last: k.last,
+        blocks: BLOCKS.has(k.error), ownConnection: k.error === 'network', oldOnly, onlyOn: oldOnly ? vs.sort(R.vcmp) : null,
+        todo: k.error === 'network' ? 'Nothing to fix on our side unless it grows: their own connection was down.' : 'Open Every error under More numbers and read the detail of the newest ones.', link: 'problems' });
+    });
+
+    // Notes the server turned away, other than the plan and limit refusals above.
+    (q.server_refusals || []).forEach((r) => {
+      if (r.error === 'quota_exceeded' || !R.num(r.n)) return;
+      out.push({ key: 'ref_' + r.error, hurt: 40, name: pname(r.error), people: R.num(r.people), times: R.num(r.n), last: r.last || null, blocks: false,
+        todo: 'A limit, not a bug: check the limit is right for their plan.', link: 'problems' });
+    });
+
+    // Meetings that could not be transcribed.
+    const jobs = (D.meetings && D.meetings.jobs) || {};
+    const total = Object.values(jobs).reduce((a, b) => a + R.num(b), 0);
+    const failed = Object.entries(jobs).filter(([k]) => / failed$/.test(k)).reduce((a, [, n]) => a + R.num(n), 0);
+    if (failed) out.push({ key: 'meetings', hurt: 30, name: 'Meeting not transcribed', people: null, times: null, timesText: `${R.fmt(failed)} of ${R.fmt(total)}`, last: D.meetings.failed_last || null, blocks: false,
+      todo: 'Check the meeting parts that failed: the provider and the error.', link: 'problems' });
+
+    // Errors on the website.
+    ((D.web && D.web.errors) || []).forEach((e) => {
+      if (!R.num(e.n)) return;
+      out.push({ key: 'web_' + e.screen + '_' + e.kind, hurt: 20, name: `Website: ${String(e.kind || 'error').replace(/_/g, ' ')} on ${e.screen || 'a page'}`, people: R.num(e.people), times: R.num(e.n), last: e.last || null, blocks: false,
+        todo: 'Open the screen on the website and check the console.', link: 'problems' });
+    });
+
+    out.forEach((p) => {
+      p.state = R.problemState(p, now);
+      p.lastText = p.state === 'green' && p.oldOnly && p.onlyOn ? 'Only on ' + p.onlyOn.join(' and ') : R.day(p.last);
+    });
     const rank = { red: 0, amber: 1, green: 2 };
-    return out.sort((a, b) => rank[a.state] - rank[b.state] || R.num(b.people) - R.num(a.people) || R.num(b.times) - R.num(a.times));
+    return out.sort((a, b) => rank[a.state] - rank[b.state] || b.hurt - a.hurt || R.num(b.people) - R.num(a.people) || R.num(b.times) - R.num(a.times));
   };
 
-  // ---------- Do these first: rules with a score, red or amber, highest first.
-  // Stage 0 holds the three rules section 6 adds; the old page's rules join them in stage 1.
-  R.doFirst = (D) => {
-    const now = R.now(D), list = [];
-    const add = (r) => list.push(r);
-    const q = D.quality || {};
-    const quota = (q.server_refusals || []).find((r) => r.error === 'quota_exceeded');
-    if (quota && R.num(quota.n)) {
-      const recent = !quota.last || (now - date(quota.last).getTime()) / DAY <= 3;
-      if (recent) {
-        const n = R.num(quota.people);
-        add({ score: 130, sev: 'red', link: 'people', title: n === 1 ? '1 person was refused a note' : `${R.fmt(n)} people were refused a note`,
-          why: `${R.fmt(quota.n)} ${R.num(quota.n) === 1 ? 'time' : 'times'}, ${quota.last ? 'last on ' + R.day(quota.last) : 'last day not recorded'}. Check that nobody was stopped during their free days.`,
-          linkText: n === 1 ? 'See the person' : `See the ${R.fmt(n)} people`, todo: 'Check that nobody was stopped during their free days.' });
-      }
-    }
-    const webFailed = R.num(D.paywall_web && D.paywall_web.failed);
-    if (webFailed) {
-      const ch = ((D.buyers && D.buyers.paywall && D.buyers.paywall.channels) || []).find((c) => c.ch === 'web');
-      const reasons = (D.paywall_web && D.paywall_web.failed_reasons) || [];
-      const who = ch && R.num(ch.failed) ? `${R.people(ch.failed)}, ` : '';
-      const top = reasons[0];
-      add({ score: 120, sev: 'red', link: 'money', title: 'Web checkout keeps failing',
-        why: `${who}${R.fmt(webFailed)} ${webFailed === 1 ? 'failure' : 'failures'}. ` + (top ? `Top reason: ${R.reasonSentence(top.reason)}, ${R.fmt(top.n)} times.` : 'No reason was saved, so nobody can see why.'),
-        linkText: 'See the attempts', todo: 'Open the attempts under Money and check the error Paddle gave.' });
-    }
-    const out = q.outcomes || {};
-    const notesAll = Object.values(out).reduce((a, b) => a + R.num(b), 0);
-    const nf = (D.attention || []).find((a) => a.kind === 'note_failures');
-    if (notesAll >= R.TOO_FEW) {
-      const bad = R.num(out.failed) + R.num(out.no_connection), p = R.pc(bad, notesAll);
-      if (p >= 10) {
-        const failed = R.num(out.failed), top = nf && (nf.reasons || [])[0];
-        add({ score: 110, sev: 'red', link: 'first-note', title: `${R.fmt(failed)} ${failed === 1 ? 'note' : 'notes'} failed`,
-          why: (nf ? `${R.people(nf.people)} lost a note.` : `${p}% of notes did not get organized.`) + (top ? ` Top reason: ${R.reasonSentence(top.error)}, ${R.fmt(top.n)} times.` : ''),
-          linkText: 'See the reasons', todo: 'Fix the top reason first; it is listed under Problems.' });
-      }
-    }
-    return list.filter((r) => r.sev === 'red' || r.sev === 'amber').sort((a, b) => b.score - a.score);
+  R.problemsTitle = (list) => {
+    const n = list.filter((p) => p.state === 'red').length;
+    return n ? `${n} ${n === 1 ? 'problem' : 'problems'} to fix first` : 'Nothing to fix right now';
   };
+
+  // The phone and the iOS with the most errors.
+  R.errorsBy = (D) => {
+    const os = [...(D.errors_by_os || [])].sort((a, b) => R.num(b.n) - R.num(a.n));
+    const dev = [...(D.errors_by_device || [])].sort((a, b) => R.num(b.n) - R.num(a.n));
+    const o = os[0], d = dev[0];
+    return {
+      os: o && R.num(o.n) ? { title: o.os && o.os !== '?' ? `iOS ${o.os} has the most errors` : 'Most errors come from an unknown iOS', n: R.num(o.n), people: R.num(o.people) } : null,
+      // One phone stands out when it has at least twice the errors of the next.
+      device: d && R.num(d.n) ? { title: !dev[1] || R.num(d.n) >= 2 * R.num(dev[1].n) ? 'One phone stands out' : 'The phone with the most errors', n: R.num(d.n), name: R.devName(d.device), people: R.num(d.people) } : null,
+    };
+  };
+
+  // ---------- Do these first: rules with a score; the page shows red and amber, highest first.
+  // Every rule of the old page with its threshold and its Do text (stage0/OLD-CARDS.md section 2),
+  // plus the three of section 6. Old page names in the Do texts now name the new pages.
+  const AREA = { health: 'problems', product: 'first-note', money: 'money', growth: 'growth', people: 'people', buyers: 'money', visitors: 'coming-back' };
+  const LINKTEXT = { problems: 'See the problems', 'first-note': 'See where they stop', money: 'See the money', growth: 'See growth', people: 'See the people', 'coming-back': 'See who comes back' };
+  const JN = { app_store: 'App Store', apple_ads: 'Apple Ads', dashboard: 'dashboard' }, JMAX = { app_store: 36, apple_ads: 36, dashboard: 0.5 };
+
+  R.closest = (D) => (D.people || []).filter((p) => !p.bought && R.num(p.notes) >= 2 && R.num(p.paywall) >= 1)
+    .map((p) => ({ p, s: R.num(p.notes) * 2 + R.num(p.days) * 3 + R.num(p.paywall) * 4 + R.num(p.started) * 10 + (p.picked || []).length * 6 + R.num(p.asks) }))
+    .sort((a, b) => b.s - a.s).slice(0, 12);
+
+  R.rules = (D) => {
+    const now = R.now(D), list = [];
+    const add = (area, sev, score, title, why, todo, extra = {}) => {
+      const link = extra.link || AREA[area] || area;
+      list.push({ area, sev, score, title, why, todo: todo || '', link, linkText: extra.linkText || LINKTEXT[link] || 'See more', key: extra.key || null,
+        short: extra.short || why.split('. ')[0].replace(/\.$/, '') });
+    };
+    const k = D.kpis || {}, P = k.prev || null, F = (D.money && D.money.funnel) || {}, q = D.quality || {}, O = outcomes(D);
+    const T = (D.trial_list && D.trial_list.summary) || {};
+    const notesAll = Object.values(O).reduce((a, b) => a + R.num(b), 0);
+    const newP = R.num(k.new_installs), act = R.num(k.activated), payShown = R.num(F.shown);
+
+    // New (section 6): people refused a note in the last 3 days come before everything else.
+    const quota = (q.server_refusals || []).find((r) => r.error === 'quota_exceeded');
+    if (quota && R.num(quota.n) && (!quota.last || (now - date(quota.last).getTime()) / DAY <= 3)) {
+      const n = R.num(quota.people);
+      add('people', 'red', 130, n === 1 ? '1 person was refused a note' : `${R.fmt(n)} people were refused a note`,
+        `${R.fmt(quota.n)} ${R.num(quota.n) === 1 ? 'time' : 'times'}, ${quota.last ? 'last on ' + R.day(quota.last) : 'last day not recorded'}. Check that nobody was stopped during their free days.`,
+        'Check that nobody was stopped during their free days.', { linkText: n === 1 ? 'See the person' : `See the ${R.fmt(n)} people`, key: 'quota', short: quota.last ? 'Last on ' + R.day(quota.last) : 'Last day not recorded' });
+    }
+    // New: web payment failed.
+    const webFailed = R.num(D.paywall_web && D.paywall_web.failed);
+    const webCh = ((D.buyers && D.buyers.paywall && D.buyers.paywall.channels) || []).find((c) => c.ch === 'web');
+    if (webFailed) {
+      const reasons = (D.paywall_web && D.paywall_web.failed_reasons) || [], top = reasons[0];
+      const who = webCh && R.num(webCh.failed) ? `${R.people(webCh.failed)}, ` : '';
+      add('money', 'red', 120, 'Web checkout keeps failing',
+        `${who}${R.fmt(webFailed)} ${webFailed === 1 ? 'failure' : 'failures'}. ` + (top ? `Top reason: ${R.reasonSentence(top.reason)}, ${R.fmt(top.n)} times.` : 'No reason was saved, so nobody can see why.'),
+        'Open the attempts under Money and check the error Paddle gave.', { linkText: 'See the attempts', key: 'web_checkout', short: `${who}${R.fmt(webFailed)} ${webFailed === 1 ? 'failure' : 'failures'}` });
+    }
+
+    // 1, 2. Data feeds.
+    Object.entries(D.jobs || {}).forEach(([j, x]) => {
+      if (!x || !JN[j]) return;
+      const h = (now - date(x.ts).getTime()) / HOUR;
+      if (x.ok === false) add('health', 'red', 100, `The ${JN[j]} copy is failing`, `It last failed ${R.ago(x.ts, now)}: ${x.error || 'no message'}. Numbers from it are stale.`, `Check the ${JN[j]} job; nothing else on this page is affected.`);
+      else if (h > JMAX[j] * 1.5) add('health', 'amber', 60, `The ${JN[j]} copy has not run for ${h < 2 ? Math.round(h * 60) + ' minutes' : Math.round(h) + ' hours'}`, 'Its numbers on this page are older than they look.', 'Check the scheduled job.');
+    });
+    // 3, 4. Activation.
+    if (newP >= R.TOO_FEW) {
+      const a = R.pc(act, newP);
+      if (a < 35) add('product', 'red', 90 + (35 - a), 'Most new people never get a first note', `Only ${R.fmt(act)} of ${R.fmt(newP)} new people (${a}%) got a note organized. Middle time to a first note: ${D.first_note_minutes != null ? D.first_note_minutes + ' min' : 'unknown'}.`, 'Make the first screen a big record button with an example of what to say, and see where they stop under First note.');
+      else if (a >= 50) add('product', 'green', 20, 'New people get to their first note', `${a}% of new people got a note organized.`, 'Keep the first run as it is; test changes on a small share first.');
+    }
+    // 5. Onboarding drop.
+    const st = (((D.measure || {}).onboarding || {}).steps || []).filter((s) => R.num(s.people) > 0);
+    if (st.length > 2 && R.num(st[0].people) >= 15) {
+      let worst = null;
+      for (let i = 1; i < st.length; i++) {
+        const lost = R.num(st[i - 1].people) - R.num(st[i].people), p = R.pc(lost, st[i - 1].people);
+        if (!worst || p > worst.p) worst = { p, s: st[i - 1], lost };
+      }
+      if (worst && worst.p >= 12) add('product', 'amber', 55 + worst.p, `Onboarding loses ${worst.p}% at "${ONBN[worst.s.step] || worst.s.step}"`, `${R.fmt(worst.lost)} people stop there; middle time on it ${worst.s.median_s != null ? worst.s.median_s + ' s' : 'unknown'}, ${R.num(worst.s.left_app)} left the app on it.`, 'Shorten that step or make it skippable, then compare the next week.');
+    }
+    // 6. Paywall to buying.
+    if (payShown >= 25) {
+      const b = R.pc(F.bought, payShown);
+      if (b < 3) add('money', 'red', 85, 'The paywall rarely turns into a purchase', `${R.fmt(payShown)} people saw it, ${R.fmt(F.started)} opened Apple's sheet, ${R.fmt(F.bought)} bought${R.num(F.cancelled) ? ', ' + R.fmt(F.cancelled) + ' closed the sheet' : ''}.`, 'Lead with the free trial button and its date, and show the paywall at the doors that convert best (Money, by door).');
+    }
+    // 7. Doors.
+    const doors = ((D.measure || {}).paywall_doors || []).filter((x) => R.num(x.views) >= 10 && x.cta != null);
+    if (doors.length >= 2) {
+      const r = doors.map((x) => ({ d: x.door, p: R.pc(x.cta, x.views) })).sort((a, b) => b.p - a.p), best = r[0], worst = r[r.length - 1];
+      if (best.p - worst.p >= 15) add('money', 'blue', 50, `"${R.doorName(best.d)}" converts ${best.p}%, "${R.doorName(worst.d)}" only ${worst.p}%`, 'Share of people who tapped the buy button after seeing the paywall there.', 'Show the paywall more at the strong moment; at the weak one try a softer card instead of the full paywall.');
+    }
+    // 8. Free limit.
+    if (R.num(O.limit) >= 10) add('money', 'blue', 45, `${R.fmt(O.limit)} notes hit the free limit`, 'People who hit the limit want more' + (payShown ? `; ${R.pc(O.limit, payShown)}% of paywall views.` : '.'), 'Make the limit screen start the trial in one tap, with the reminder date shown.');
+    // 9, 10. Trials.
+    const e24 = R.num(T.ending_24h);
+    if (e24 > 0) add('money', 'amber', 40, `${e24} ${e24 > 1 ? 'trials end' : 'trial ends'} in the next 24 hours`, `${R.num(T.with_reminder)} of the running trials have the Day 2 reminder set.`, 'Nothing to do if the reminder went out; watch whether they renew.');
+    const ended = R.num(T.converted) + R.num(T.cancelled) + R.num(T.expired);
+    if (ended >= 5) {
+      const c = R.pc(T.converted, ended);
+      add('money', c < 30 ? 'amber' : 'green', 35, `Trials turn into paying ${c}% of the time`, `${R.fmt(T.converted)} paid, ${R.fmt(T.cancelled)} cancelled, ${R.fmt(T.expired)} expired.`, c < 30 ? 'Check day 1 and day 2 of the trial: do they make notes? Send one helpful nudge on day 1.' : '');
+    }
+    // 11. Notes that fail: raised to 110 with the title "N notes failed" (section 6).
+    if (notesAll >= R.TOO_FEW) {
+      const bad = R.num(O.failed) + R.num(O.no_connection), p = R.pc(bad, notesAll);
+      const nf = (D.attention || []).find((a) => a.kind === 'note_failures'), top = nf && (nf.reasons || [])[0];
+      if (p >= 10) {
+        const failed = R.num(O.failed);
+        add('health', 'red', 110, `${R.fmt(failed)} ${failed === 1 ? 'note' : 'notes'} failed`,
+          (nf ? `${R.people(nf.people)} lost a note.` : `${p}% of notes did not get organized.`) + (top ? ` Top reason: ${R.reasonSentence(top.error)}, ${R.fmt(top.n)} times.` : ''),
+          'Fix the top reason first; it is listed under Problems.', { link: 'first-note', linkText: 'See the reasons', key: 'notes_failed', short: nf ? R.people(nf.people) : `${p}% of notes` });
+      }
+    }
+    // 12. Error rate.
+    if (P && P.error_rate != null && R.num(k.error_rate) > R.num(P.error_rate) * 1.5 && R.num(k.error_rate) >= 3 && (k.error_count == null || R.num(k.error_count) >= 3))
+      add('health', 'amber', 58, `Errors went up: ${k.error_rate}% from ${P.error_rate}%`, 'Share of server calls that really failed (refusals, no speech and unmatched Apple notices not counted), against the period before.', 'Open Problems and look at the function with the lowest success.');
+    // 13, 14. Growth, week on week.
+    const IN = (D.installs && D.installs.daily) || [];
+    const last7 = IN.slice(-7).reduce((a, r) => a + R.num(r.installs), 0), prev7 = IN.slice(-14, -7).reduce((a, r) => a + R.num(r.installs), 0);
+    if (prev7 >= 10) {
+      const ch = R.pc(last7 - prev7, prev7);
+      if (ch <= -25) add('growth', 'amber', 52, `New people fell ${Math.abs(ch)}% this week`, `${R.fmt(last7)} in the last 7 days against ${R.fmt(prev7)} the week before.`, R.num(D.ads && D.ads.totals && D.ads.totals.spend) ? 'Check the ads: spend, taps and the search terms.' : 'All ads are paused. A small Meta campaign in the best country would show whether paid growth works.');
+      else if (ch >= 25) add('growth', 'green', 25, `New people up ${ch}% this week`, `${R.fmt(last7)} against ${R.fmt(prev7)} the week before.`, 'Find what changed (a post, a feature, a country) and do more of it.');
+    }
+    // 15. Country concentration (the first two in the server's order, as the old page did).
+    const C = ((D.appstore && D.appstore.countries) || []).filter((c) => R.num(c.downloads) > 0), tot = C.reduce((a, c) => a + R.num(c.downloads), 0);
+    if (C.length >= 2 && tot >= 30) {
+      const share = R.pc(R.num(C[0].downloads) + R.num(C[1].downloads), tot);
+      if (share >= 60) add('growth', 'blue', 30, `${share}% of downloads come from ${country(C[0].country)} and ${country(C[1].country)}`, `Out of ${R.fmt(tot)} App Store downloads.`, 'Put the store page, screenshots and any ad money there first, in Arabic and English.');
+    }
+    // 16. Website sign in.
+    const Wf = (D.web && D.web.funnel) || {};
+    if (R.num(Wf.landed) >= 20) {
+      const s = R.pc(Wf.signed_in, Wf.landed);
+      if (s < 25) add('growth', 'amber', 38, 'Most website visitors never sign in', `Only ${R.fmt(Wf.signed_in)} of ${R.fmt(Wf.landed)} (${s}%) signed in.`, 'Let people try one note on the website before asking them to sign in, or make the sign in button the first thing they see.');
+    }
+    // 17. Retention.
+    const ret = R.finishedWeeks(D);
+    if (ret.installs >= 30) {
+      const d1 = R.pc(ret.d1, ret.installs);
+      if (d1 < 20) add('product', 'amber', 50, 'Few people come back the next day', `Only ${d1}% of people from finished weeks came back on day 2 (${R.fmt(ret.d1)} of ${R.fmt(ret.installs)}).`, 'Give them a reason to return: the morning brief and a first reminder set during the first note.', { link: 'coming-back' });
+    }
+    // 18. Closest to paying.
+    const close = R.closest(D);
+    if (close.length >= 3) add('people', 'blue', 44, `${close.length} people use NotoMix a lot and have not bought`, 'They made notes on several days and saw Pro at least once.', 'Look at them under People and send the most active ones a personal trial offer.');
+    // 19, 20. Reviews and the microphone.
+    (D.attention || []).forEach((a) => {
+      if (a.kind === 'low_review') add('growth', 'amber', 48, `A ${a.rating} star review from ${a.territory || 'somewhere'}`, a.title || '(no title)', 'Answer it in App Store Connect and fix the cause if it is real.');
+      if (a.kind === 'mic_denied' && R.num(a.people) >= 3) add('product', 'amber', 42, `${R.people(a.people)} said no to the microphone`, 'Without the mic, voice notes cannot work for them.', 'Ask for the mic only after showing what a voice note does, and offer typing instead.');
+    });
+    // 21. AI cost.
+    if (R.num(k.active) >= 20) {
+      const per = R.num(k.ai_cost_usd) / R.num(k.active);
+      if (per > 0.25) add('health', 'amber', 36, `AI costs ${R.usd(per)} per active person`, `Total ${R.usd(k.ai_cost_usd)} for ${R.people(k.active)}.`, 'Check which function costs most under Server, and whether free people use it.');
+    }
+    // 22 to 26. Buyers.
+    const B = D.buyers;
+    if (B) {
+      const J = B.journeys || [], Ck = B.checks || {};
+      if (R.num(Ck.apple_missing)) add('buyers', 'amber', 62, `Apple has not told the server about ${R.num(Ck.apple_missing) === 1 ? '1 trial' : R.num(Ck.apple_missing) + ' trials'}`, 'The app says the trial started, but no App Store notification arrived, so the server cannot see if they pay.', 'Check App Store Connect, App Store Server Notifications: the history shows whether Apple sent it and what came back.');
+      const offs = J.filter((j) => j.off_after_h != null), fast = offs.filter((j) => R.num(j.off_after_h) < 1);
+      if (fast.length >= 3) add('buyers', 'blue', 46, `${fast.length} of ${offs.length} who turned renewal off did it within the first hour`, 'People often switch renewal off right after starting so they are not charged by surprise. They can still pay before the trial ends.', 'Make the first day count: the Day 2 reminder, one useful note on day 1, and a clear "keep your plan" button on the last day.');
+      const lost = J.filter((j) => j.state === 'ended_unpaid'), idle = lost.filter((j) => !R.num(j.notes) && !R.num(j.actions));
+      if (idle.length) add('buyers', 'amber', 50, `${idle.length} of ${lost.length} trials that ended unpaid made nothing after the trial started`, 'They started the trial and did not make a note or an action during it.', 'Right after the trial starts, open a first note with an example of what to say.');
+      const I = ((B.paywall || {}).channels || []).find((c) => c.ch === 'appstore');
+      if (I && R.num(I.started_buying) >= 5 && R.num(I.closed_sheet) / R.num(I.started_buying) >= 0.5)
+        add('buyers', 'amber', 55, `${R.fmt(I.closed_sheet)} of ${R.fmt(I.started_buying)} who opened Apple's sheet closed it`, 'They tapped the button on the paywall and then backed out of Apple\'s purchase sheet.', 'On the paywall, say clearly what happens today and when the first charge comes, so Apple\'s sheet holds no surprise.');
+      // 26 says the same as Web checkout keeps failing (120); it shows only when that one does not.
+      if (webCh && R.num(webCh.failed) && !webFailed) add('buyers', 'amber', 44, `${R.people(webCh.failed)} had a failed payment on the web`, 'Paddle refused the payment or the checkout.', 'Open the people under Money or People and check the error Paddle gave.');
+    }
+    // 27 to 29. Visitors.
+    const VJ = D.paths || {}, VS = VJ.steps || [], VG = VJ.gone || {};
+    ['iphone', 'web'].forEach((ch) => {
+      const o = VS.find((x) => x.ch === ch && x.step === 'opened');
+      if (!o || R.num(o.people) < 20) return;
+      const g = R.num(VG[ch]), p = R.pc(g, o.people);
+      if (p >= 50) add('visitors', 'amber', 44, `${p}% of new ${ch === 'web' ? 'web visitors' : 'iPhone people'} never come back after day one`, `${R.fmt(g)} of ${R.fmt(o.people)} who first opened in this period were not seen after their first day.`, 'Look at the first screens under Coming back: the step where most stop is the one to fix first.');
+    });
+    const ex = (VJ.exits || []).filter((x) => x.ch === 'web').sort((a, b) => b.people - a.people)[0];
+    if (ex && R.num(ex.people) >= 10) add('visitors', 'blue', 30, `Most web visitors who left stopped on ${ex.screen}`, `${R.fmt(ex.people)} people saw ${ex.screen} last and did not come back within 3 days.`, `Make the next step on ${ex.screen} clearer.`);
+    ['iphone', 'web'].forEach((ch) => {
+      const pw = VS.find((x) => x.ch === ch && x.step === 'paywall'), co = VS.find((x) => x.ch === ch && x.step === 'checkout');
+      if (pw && co && R.num(pw.people) >= 20) {
+        const r = R.pc(co.people, pw.people);
+        if (r < 15) add('money', 'amber', 40, `Only ${r}% of people who see the paywall open checkout (${ch === 'web' ? 'web' : 'iPhone'})`, `${R.fmt(co.people)} of ${R.fmt(pw.people)} new people in this period.`, 'Try the price and plan wording on the paywall.');
+      }
+    });
+    // 30. Revenue.
+    const RV = D.revenue;
+    if (RV && !R.num(RV.mrr)) {
+      const n = R.num(RV.apple && RV.apple.trials) + R.num(RV.web && RV.web.trials);
+      if (n) add('money', 'blue', 26, `No paying subscriptions yet, ${n} trial${n === 1 ? '' : 's'} running`, `If every running trial pays, MRR becomes ${R.usd2(RV.pipeline_mrr)}.`, 'Watch the Money page as trials end.');
+    }
+    return list.sort((a, b) => b.score - a.score);
+  };
+
+  // The rules the page shows in Do these first: red and amber, highest first.
+  R.doFirst = (D) => R.rules(D).filter((r) => r.sev === 'red' || r.sev === 'amber');
 
   root.OwnerRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
