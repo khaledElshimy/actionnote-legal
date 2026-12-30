@@ -338,7 +338,13 @@
         todo: 'Open the screen on the website and check the console.', link: 'problems' });
     });
 
+    // The same reason from the app and from the server: name the server's row so the two can be told apart.
     out.forEach((p) => {
+      if (p.key.startsWith('ref_') && out.some((o) => o !== p && o.name === p.name)) p.name = 'Server turned away: ' + p.name.charAt(0).toLowerCase() + p.name.slice(1);
+    });
+    out.forEach((p) => {
+      // Times with no person behind them (not signed in, or not recorded): say so rather than 0 people.
+      if (p.people === 0 && R.num(p.times) > 0) p.people = null;
       p.state = R.problemState(p, now);
       p.lastText = p.state === 'green' && p.oldOnly && p.onlyOn ? 'Only on ' + p.onlyOn.join(' and ') : R.day(p.last);
     });
