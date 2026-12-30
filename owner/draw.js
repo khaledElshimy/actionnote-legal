@@ -87,6 +87,8 @@ document.addEventListener('click', (e) => {
   if (u) { const open = u.getAttribute('aria-expanded') !== 'true'; u.setAttribute('aria-expanded', String(open)); $('tools').hidden = !open; }
   const m = e.target.closest('[data-more]');
   if (m) { const open = m.getAttribute('aria-expanded') !== 'true'; store.set('an.owner.more.' + m.dataset.more, open ? '1' : null); more(m, open); }
+  const all = e.target.closest('[data-showall]');
+  if (all) { document.querySelectorAll(`[data-extra="${all.dataset.showall}"]`).forEach((r) => { r.hidden = false; }); all.remove(); }
   const pr = e.target.closest('[data-todo]');
   if (pr) { const open = pr.getAttribute('aria-expanded') !== 'true'; pr.setAttribute('aria-expanded', String(open)); $(pr.getAttribute('aria-controls')).hidden = !open; }
 });
@@ -135,29 +137,44 @@ function safe(fn, title) {
 const DRAW = {};
 function draw() {
   const id = pageId();
-  const problems = R.problemList(D).filter((p) => p.state === 'red').length;
+  let problems = 0;
+  try { problems = R.problemList(D).filter((p) => p.state === 'red').length; } catch (e) { console.error('problems', e); }
   side(id, problems);
   const main = $('page');
   main.removeAttribute('data-ready');
-  main.innerHTML = (DRAW[id] || DRAW.overview)();
+  // A page that cannot be drawn at all still says so, and the menu still works.
+  main.innerHTML = safe(() => (DRAW[id] || DRAW.overview)(), 'This page');
   main.querySelectorAll('[data-open-more]').forEach((i) => { const b = main.querySelector(`[data-more="${i.dataset.openMore}"]`); if (b) more(b, true); });
   main.setAttribute('data-ready', '');
 }
 
 // Funnel rows: the coloured part is who got this far; red, after a 2 pixel gap, is who left since the step before.
+// opts.scale draws the bars on another funnel's scale; the percent stays of this funnel's first step.
 function funnel(steps, colour, opts = {}) {
-  const first = num(steps[0] && steps[0].n);
+  const first = num(steps[0] && steps[0].n), scale = num(opts.scale) || first;
   return steps.map((s, i) => {
     const n = num(s.n), prev = i ? num(steps[i - 1].n) : n;
-    const w = first ? (100 * n) / first : 0;
-    const left = i && prev > n && !(opts.noRedOn === s.key) ? prev - n : 0;
-    const lw = first ? (100 * left) / first : 0;
+    const w = scale ? (100 * n) / scale : 0, share = first ? (100 * n) / first : 0;
+    const left = i && prev > n && !opts.noRed && opts.noRedOn !== s.key ? prev - n : 0;
+    const lw = scale ? (100 * left) / scale : 0;
     const red = left ? `<span class="left" style="left:calc(${w.toFixed(1)}% + 2px);width:calc(${lw.toFixed(1)}% - 2px)" title="Left before this step: ${left}" data-left="${left}">${esc(left + ' left')}</span>` : '';
     return `<div class="bar-row" title="${esc(s.label)}: ${n}"><span class="bar-label">${esc(s.label)}</span>` +
       `<span class="bar"><span class="track"></span><span class="got" style="width:${w.toFixed(1)}%;background:var(--${colour});${left ? '' : 'border-radius:0 4px 4px 0'}"></span>${red}</span>` +
-      `<span class="bar-n">${fmt(n)}</span><span class="bar-pct">${first ? Math.round(w) + '%' : ''}</span></div>`;
+      `<span class="bar-n">${fmt(n)}</span><span class="bar-pct">${first ? Math.round(share) + '%' : ''}</span></div>`;
   }).join('');
 }
+// Bars that are not a funnel: each bar is its row's share of the largest row, or of opts.total.
+function bars(rows, opts = {}) {
+  const max = num(opts.total) || Math.max(1, ...rows.map((r) => num(r.n)));
+  return rows.map((r) => {
+    const w = (100 * num(r.n)) / max;
+    return `<div class="bar-row" title="${esc(r.label)}: ${num(r.n)}"><span class="bar-label">${esc(r.label)}</span>` +
+      `<span class="bar"><span class="track"></span><span class="got" style="width:${w.toFixed(1)}%;background:var(--${r.colour || opts.colour});border-radius:0 4px 4px 0"></span></span>` +
+      `<span class="bar-n">${fmt(r.n)}</span>${opts.pct ? `<span class="bar-pct">${Math.round(w)}%</span>` : ''}${r.note != null ? `<span class="bar-note">${esc(r.note)}</span>` : ''}</div>`;
+  }).join('');
+}
+const head = (title, sub) => `<div class="card-head"><h2>${esc(title)}</h2>${sub ? `<div class="card-sub">${esc(sub)}</div>` : ''}</div>`;
+const NONE = '<div class="state">Nothing yet</div>';
 // "N left" shows only where it fits, with at least 8 pixels free on each side.
 function fitLeftLabels() {
   document.querySelectorAll('.bar .left').forEach((el) => {
@@ -305,6 +322,75 @@ DRAW.problems = () => {
       safe(() => `<section class="card"><div class="card-head"><h2>Cost of the AI</h2></div><div class="big36">${esc(R.usd2(D.kpis && D.kpis.ai_cost_usd))}</div><div class="sub">${esc(R.period(D))}</div></section>`, 'Cost of the AI') +
       '</div>' : '') +
     moreRow('problems', 'Every error, one by one, By country, connection and hour, Server speed and cost, Files too large and other limits');
+};
+
+// ---------- First note (OD02FirstNote)
+DRAW['first-note'] = () => {
+  const n = R.firstNote(D, plat);
+  const legend = [['blue', 'People'], ['red', 'Left or failed'], ['amber', 'Watch'], ['green', 'Good']];
+  const words = 'Website onboarding, First note on the web, Notes by day, Where notes stop, How notes come in, What features did, Most opened screens';
+  // With Web chosen, the cards that count the iPhone only hide and the web's own first note shows.
+  if (plat === 'web') {
+    return header(n.title, n.subtitle, [['teal', 'Web'], ['red', 'Left or failed']]) +
+      safe(() => `<section class="card bars38" style="--lw:230px">${head('Where new people stop on the web', 'Teal got this far. Red left before this step.' + (D.window === 'since2' ? ' Counted from 24 December.' : ''))}` +
+        `${n.webSteps.length && n.webSteps[0].n ? funnel(n.webSteps, 'teal') : NONE}</section>`, 'Where new people stop on the web') +
+      '<div class="note">The other First note cards count the iPhone only. Choose All or iPhone to see them.</div>' +
+      moreRow('first-note', words);
+  }
+  const stat = (big, colour, words, cls) => `<div><div class="${cls} t-${colour}">${esc(big)}</div><div class="sub${cls === 'big' ? ' gap6' : ''}">${esc(words)}</div></div>`;
+  const timing = () => {
+    const t = n.timing, m = n.mic;
+    return `<section class="card">${head('How long a note takes', 'From sending to organized')}` +
+      (t ? `<div class="pair">${stat(t.p50, t.c50, 'Half are ready by now', 'big')}${t.p95 ? stat(t.p95, t.c95, '1 in 20 waits this long', 'big') : ''}</div>` : NONE) +
+      `<div class="rule"></div>${head('Asked for the microphone')}` +
+      (m ? `<div class="pair">${stat(fmt(m.yes), 'green', 'said yes', 'big36')}${stat(fmt(m.no), m.no ? 'amber' : 'muted', 'said no', 'big36')}</div>` : NONE) + '</section>';
+  };
+  const f = n.failures, r = n.recordings;
+  return header(n.title, n.subtitle, legend) +
+    '<div class="row">' +
+    safe(() => `<section class="card bars38" style="flex:1.4;--lw:190px">${head('Where new people stop', 'Blue got this far. Red left before this step.')}${n.funnel.length ? funnel(n.funnel, 'blue') : NONE}</section>`, 'Where new people stop') +
+    safe(timing, 'How long a note takes') + '</div><div class="row">' +
+    safe(() => `<section class="card bars38" style="--lw:210px">${head(f.title, f.sub)}${f.rows.length ? bars(f.rows, { colour: 'red' }) : NONE}</section>`, 'Why notes failed') +
+    safe(() => `<section class="card bars38" style="--lw:200px">${head('Stopped before sending', 'Notes that never got to the server')}${n.stopped.length ? bars(n.stopped, { colour: 'amber' }) : NONE}</section>`, 'Stopped before sending') +
+    '</div>' +
+    safe(() => `<section class="card bars38" style="--lw:220px">${head(r.title, 'Red is lost, amber was cut short, green was saved, grey was their choice. One recording can be in more than one row.')}` +
+      `${r.rows.length ? bars(r.rows, { total: r.n, pct: true }) : NONE}</section>`, 'Recordings') +
+    moreRow('first-note', words);
+};
+
+// ---------- Money (OD03Money)
+DRAW.money = () => {
+  const m = R.money(D, plat);
+  const legend = [['blue', 'iPhone'], ['teal', 'Web'], ['red', 'Left or failed'], ['amber', 'Watch'], ['green', 'Good']]
+    .filter(([c]) => !(plat === 'web' && c === 'blue') && !(plat === 'iphone' && c === 'teal'));
+  const both = plat === 'all' && m.iphone.length;
+  const iphone = () => `<section class="card bars38" style="--lw:170px">${head('iPhone', 'Blue got this far. Red stopped.')}` +
+    `${m.iphone.length ? funnel(m.iphone, 'blue', { noRedOn: m.noRedOnPaid ? 'paid' : null }) : NONE}</section>`;
+  const web = () => `<section class="card bars38" style="--lw:170px">${head('Web', both ? 'Teal got this far. Same scale as the iPhone.' : 'Teal got this far.')}` +
+    `${m.web.length ? funnel(m.web, 'teal', { noRed: true, scale: both ? m.iphone[0].n : 0 }) : NONE}` +
+    (m.webLine ? `<div class="warn-line">${svg(ICON.warn, 18)}<span>${esc(m.webLine)}${m.webReason ? ' ' + esc(m.webReason) : ''}</span></div>` : '') + '</section>';
+  const doors = () => `<section class="card">${head('Which door people came through', m.doorsSub)}` +
+    (m.doors.length ? table(['Door', 'People', 'Free days'], m.doors.map((d) => [esc(d.name), fmt(d.saw), fmt(d.trials)])) : NONE) + '</section>';
+  // Every trial: a tap on the plan opens everything the old page's line said.
+  const SHOW = 6;
+  const trials = () => {
+    const rows = m.trials.map((j, i) => {
+      const [colour, words, icon] = R.journeyState(j), id = 'trial-' + i, extra = i >= SHOW ? ' data-extra="trials" hidden' : '';
+      const ends = !j.trial ? 'No free days' : j.ends_at && new Date(j.ends_at).getTime() > m.now && !j.ended_at ? R.day(j.ends_at) : 'Ended';
+      return `<tr${extra}><td class="l"><button type="button" class="prob" data-todo aria-expanded="false" aria-controls="${id}">${esc(R.planName(j))}</button></td><td class="l">${esc(ends)}</td><td class="l">${chip(colour, words, icon)}</td></tr>` +
+        `<tr class="do" id="${id}" hidden><td colspan="3">${R.journeyDetails(j, m.now).map(([k, v]) => `<div><b>${esc(k)}:</b> ${esc(v)}</div>`).join('')}</td></tr>`;
+    }).join('');
+    const warn = m.unconfirmed.length ? `<div class="warn-line">${svg(ICON.warn, 18)}<span>${esc(`Apple has not confirmed ${m.unconfirmed.length === 1 ? '1 trial' : m.unconfirmed.length + ' trials'} that started over an hour ago: ${m.unconfirmed.map((j) => j.person || j.account).join(', ')}.`)}</span></div>` : '';
+    return `<section class="card">${head('Every trial', 'Newest first')}${warn}` +
+      (m.trials.length ? table(['Plan', 'Ends', 'What happened'], [], ['l', 'l', 'l']).replace('<tbody></tbody>', `<tbody>${rows}</tbody>`) +
+        (m.trials.length > SHOW ? `<button type="button" class="link-btn" data-showall="trials">Show all ${m.trials.length}</button>` : '') : '<div class="state">No trial or purchase yet.</div>') + '</section>';
+  };
+  const stops = () => `<section class="card bars38 notes" style="--lw:230px">${head('Why buying stopped on the iPhone')}${m.stops.length ? bars(m.stops) : NONE}</section>`;
+  return header(m.title, m.subtitle, legend) +
+    '<div class="row">' + (plat !== 'web' ? safe(iphone, 'iPhone') : '') + (plat !== 'iphone' ? safe(web, 'Web') : '') + '</div>' +
+    '<div class="row">' + safe(doors, 'Which door people came through') + safe(trials, 'Every trial') + '</div>' +
+    (plat !== 'web' ? safe(stops, 'Why buying stopped on the iPhone') : '') +
+    moreRow('money', 'Revenue by day, Plans, Paywall pages, Who buys, Why they stopped, What Apple reports, What they told the web onboarding');
 };
 
 if (store.get('an.owner.pw', '')) load(); else gate();

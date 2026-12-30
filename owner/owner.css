@@ -188,3 +188,26 @@ h2{margin:0;font-size:21px;font-weight:800;line-height:1.3}
   .prow-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:16px;font-weight:700;line-height:1.35}
   .prow-sub,.prow-do{font-size:14px;font-weight:600;color:var(--muted);margin-top:4px;line-height:1.45}.prow-do b{color:var(--text)}
 }
+
+/* Stage 2: First note and Money */
+.bar-label{width:var(--lw,190px)}
+.bars38 .bar-row{min-height:38px}
+.bar-note{width:130px;flex:none;font-size:15px;font-weight:600;color:var(--muted);text-align:right}
+.t-green{color:var(--green-text)}.t-amber{color:var(--amber-text)}.t-red{color:var(--red-text)}.t-muted{color:var(--muted)}
+.sub.gap6{margin-top:6px}
+.rule{height:1px;background:var(--line);margin:24px 0 20px}
+.warn-line{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:15px;font-weight:700;line-height:1.4}
+.warn-line svg{flex:none;stroke:var(--red)}
+.link-btn{font:800 15px Inter,system-ui,sans-serif;color:var(--link);background:none;border:0;padding:12px 0 0;cursor:pointer}
+.tbl tr.do td div{margin-top:2px}
+@media (max-width:899px){.bar-label{width:min(var(--lw,190px),130px)}.bar-note{width:96px;font-size:14px}}
+/* A card that sits straight in the page column keeps its own height; flex:1 is for cards side by side */
+main>.card{flex:none}
+/* Phones: a bar row puts its label on a line of its own, so the bar keeps the width; More numbers' words go under its name */
+@media (max-width:599px){
+  .bar-row{flex-wrap:wrap;row-gap:4px;column-gap:12px;padding:5px 0}
+  .bar-row .bar-label{width:100%;flex:0 0 100%}
+  .bar-row .bar{flex:1 1 0;min-width:0}
+  .bar-note{width:auto;max-width:40%}
+  .more-btn .more-words{flex:0 0 100%;order:3}
+}
