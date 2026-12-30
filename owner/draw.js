@@ -64,7 +64,7 @@ async function load(w, quiet) {
   catch (e) { return quiet || gate('Could not reach the server. Try again.'); }
   if (r.status === 401) { store.set('an.owner.pw', null); return gate('That password did not work.'); }
   if (!r.ok) return quiet || gate('The server said ' + r.status + '. Try again in a minute.');
-  D = await r.json();
+  D = R.fill(await r.json());
   loadedAt = Date.now();
   $('gate').hidden = true;
   $('dash').hidden = false;

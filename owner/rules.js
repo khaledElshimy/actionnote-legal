@@ -152,6 +152,49 @@
     return { title, subtitle, short, funnel: funnel[0].n ? funnel : [] };
   };
 
+  // ---------- Stage 5 (the migration of 30 December): fills the fields the pages read
+  // from the server's new keys. Only fills what is missing; nothing the older
+  // functions send is changed, so the page works the same before the migration runs.
+  R.fill = (D) => {
+    if (!D || typeof D !== 'object') return D;
+    const L = D.last_seen && typeof D.last_seen === 'object' ? D.last_seen : null;
+    const keep = (o, k, v) => { if (o && o[k] == null && v != null) o[k] = v; };
+    if (L) {
+      const q = D.quality || {};
+      arr(L.refusals).forEach((x) => {
+        const r = arr(q.server_refusals).find((y) => y.error === x.error);
+        if (r) { keep(r, 'last', x.last); keep(r, 'v', x.v); }
+      });
+      if (L.web_failed && D.paywall_web) {
+        keep(D.paywall_web, 'failed_last', L.web_failed.last);
+        // "none" means the website sent no reason (before 17 December): not a reason to show.
+        const rs = arr(L.web_failed.reasons).filter((r) => r && r.reason && r.reason !== 'none');
+        keep(D.paywall_web, 'failed_reasons', rs.length ? rs : null);
+      }
+      const nf = arr(D.attention).find((a) => a.kind === 'note_failures');
+      if (nf && L.note_failures) { keep(nf, 'last', L.note_failures.last); keep(nf, 'v', L.note_failures.v); }
+      if (D.meetings && L.meetings_failed) { keep(D.meetings, 'failed_last', L.meetings_failed.last); keep(D.meetings, 'failed_v', L.meetings_failed.v); }
+    }
+    const PM = D.people_more && typeof D.people_more === 'object' ? D.people_more : null;
+    if (PM) {
+      const put = (rows, extra) => {
+        if (!extra) return;
+        const by = {};
+        Object.keys(extra).forEach((k) => { by[String(k).toUpperCase()] = extra[k]; });
+        arr(rows).forEach((p) => {
+          const x = p && by[String(p.id || '').toUpperCase()];
+          if (!x) return;
+          Object.keys(x).forEach((k) => keep(p, k, x[k]));
+          // A reminder kept in any of the ways the app asks, not only the first ask.
+          if (x.reminder_set) p.reminders = true;
+        });
+      };
+      put(D.people, PM.iphone);
+      put(D.web && D.web.people, PM.web);
+    }
+    return D;
+  };
+
   // ---------- Did the last release help? (versions, section 7)
   // Adds up the versions before and from the first version with the simple screens.
   R.release = (D) => {
