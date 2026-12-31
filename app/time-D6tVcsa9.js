@@ -1,0 +1,2 @@
+function a(t,s){const o=(t%1440+1440)%1440,n=Math.floor(o/60),r=String(o%60).padStart(2,"0"),e=n%12===0?12:n%12;return s==="ar"?`⁦${e}:${r}⁩ ${n<12?"ص":"م"}`:`${e}:${r} ${n<12?"AM":"PM"}`}const c=(t,s)=>a(t.getHours()*60+t.getMinutes(),s);function u(t){return`${Math.floor(t/60)%12||12}:${String(t%60).padStart(2,"0")}`}const h=t=>t.getHours()*60+t.getMinutes(),f=t=>{if(!t)return!1;const s=new Date(t);return s.getHours()!==0||s.getMinutes()!==0};export{a,c,f as h,h as m,u as s};
+//# sourceMappingURL=time-D6tVcsa9.js.map
