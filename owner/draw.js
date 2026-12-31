@@ -266,10 +266,88 @@ function goalCards() {
   return `<div class="row">${plat === 'web' ? '' : goal(g.firstNote) + goal(g.backNextDay) + goal(g.organize)}${pay}</div>`;
 }
 
+// ---------- Everything we record (records.js), just above More numbers on every page.
+// A card the design does not have: it shows only when the server sends "records",
+// so the design's pages and their check stay as they are.
+const REC_SHOW = 8;
+const recChip = (st) => chip(st.colour, st.word, st.colour === 'green' ? 'ok' : st.colour === 'red' ? 'warn' : 'watch');
+const recAgo = (t) => (t ? R.ago(t, R.now(D)) : 'never');
+function recTable(id, headRow, rows) {
+  const thead = headRow.some(([h]) => h) ? `<thead><tr>${headRow.map(([h, a]) => `<th class="${a}">${esc(h)}</th>`).join('')}</tr></thead>` : '';
+  return `<div class="tbl-wrap"><table class="tbl rec-tbl">${thead}<tbody>` +
+    rows.map((cells, i) => `<tr${i >= REC_SHOW ? ` data-extra="${id}" hidden` : ''}>${cells.map(([c, a]) => `<td class="${a}">${c}</td>`).join('')}</tr>`).join('') +
+    '</tbody></table></div>' + (rows.length > REC_SHOW ? `<button type="button" class="link-btn" data-showall="${id}">Show all ${rows.length}</button>` : '');
+}
+const cap1 = (t) => String(t).charAt(0).toUpperCase() + String(t).slice(1);
+const recTop = (list) => list.map(([w, n]) => `${w} ${R.fmt(n)}`).join(', ');
+function recordsCard(page) {
+  const c = window.OwnerRecords.forPage(D, page, plat);
+  if (!c.live) return '';
+  const id = 'rec-' + page;
+  const hl = c.highlights.length
+    ? `<div class="rec-hl">${c.highlights.slice(0, 6).map((r) => `<span class="rec-one">${recChip(r.state)}<span>${esc(r.label)}</span></span>`).join('')}</div>`
+    : `<div class="state rec-calm">${c.compare ? 'Nothing rose, dropped, started or stopped.' : 'Choose 24 hours, 7 days or 30 days to compare with the time before.'}</div>`;
+  const headRow = [['Record', 'l'], ['People', 'r'], ['Times', 'r']].concat(c.compare ? [['Before', 'r rec-opt']] : []).concat([['Last', 'l rec-opt'], ['', 'l']]);
+  const rows = c.rows.map((r) => {
+    const sub = [r.errs.length ? 'Errors: ' + recTop(r.errs) : '', r.det.length ? 'Most: ' + recTop(r.det) : '', r.unplaced ? 'Not placed yet' : ''].filter(Boolean).join('. ');
+    return [[esc(r.label) + (sub ? `<div class="rec-sub">${esc(sub)}</div>` : ''), 'l'], [esc(R.fmt(r.p)), 'r'], [esc(R.fmt(r.n)), 'r']]
+      .concat(c.compare ? [[r.pn == null ? '' : esc(R.fmt(r.pn)), 'r rec-opt']] : [])
+      .concat([[esc(recAgo(r.last)), 'l rec-opt'], [r.state ? recChip(r.state) : '', 'l']]);
+  });
+  return `<section class="card rec" id="${id}">${head('Everything we record here', c.sub)}${hl}` +
+    (rows.length ? recTable(id, headRow, rows) : '') +
+    (c.unseen.length ? `<div class="note">Not recorded yet: ${esc(c.unseen.join(', '))}</div>` : '') + '</section>';
+}
+// The server's functions that belong to this page (all of them on Problems).
+function serverCard(page) {
+  const list = window.OwnerRecords.server(D).filter((s) => page === 'problems' || s.page === page);
+  if (!list.length) return '';
+  const compare = D.records.prev_since != null, id = 'srv-' + page;
+  const headRow = [['Server', 'l'], ['Calls', 'r'], ['Failed', 'r']].concat(compare ? [['Before', 'r rec-opt']] : []).concat([['Usual time', 'r rec-opt'], ['Last failure', 'l rec-opt'], ['', 'l']]);
+  const rows = list.map((s) => [[esc(s.label) + (s.why.length ? `<div class="rec-sub">${esc('Why: ' + recTop(s.why))}</div>` : ''), 'l'], [esc(R.fmt(s.n)), 'r'], [esc(R.fmt(s.bad)), 'r']]
+    .concat(compare ? [[esc(R.fmt(s.pbad) + ' of ' + R.fmt(s.pn)), 'r rec-opt']] : [])
+    .concat([[s.p50 == null ? '' : esc((R.num(s.p50) / 1000).toFixed(1) + ' s'), 'r rec-opt'], [esc(s.lastBad ? recAgo(s.lastBad) : 'never'), 'l rec-opt'], [s.state ? recChip(s.state) : '', 'l']]));
+  return `<section class="card rec" id="${id}">${head(page === 'problems' ? 'Every server call' : 'Server calls for this page', cap1(R.period(D)) + (compare ? '. Before: failed of calls in the same length of time before' : ''))}${recTable(id, headRow, rows)}</section>`;
+}
+// The other logs: the server's own jobs, meeting jobs, Paddle, emails, feedback. Counts only.
+function logsCard(title, rows, sub) {
+  if (!rows.length) return '';
+  return `<section class="card rec">${head(title, sub || cap1(R.period(D)))}${recTable('log-' + title.replace(/\W+/g, ''), [['', 'l'], ['', 'r']], rows)}</section>`;
+}
+function recordsBlock(page) {
+  if (!D || !D.records || !window.OwnerRecords) return '';
+  const rec = D.records, X = window.OwnerRecords;
+  const pairs = (list) => R.arr(list).map(([w, n]) => [[esc(w), 'l'], [esc(R.fmt(n)), 'r']]);
+  if (page === 'overview') {
+    const o = X.overview(D, plat);
+    const name = (id) => (PAGES.find((p) => p.id === id) || PAGES[0]).name;
+    const body = o.rows.length
+      ? recTable('rec-overview', [['Record', 'l'], ['Page', 'l'], ['Times', 'r rec-opt'], ['', 'l']], o.rows.map((r) => [[esc(r.label), 'l'], [`<a href="#${r.page}">${esc(name(r.page))}</a>`, 'l'], [esc(R.fmt(r.n)), 'r rec-opt'], [recChip(r.state), 'l']]))
+      : `<div class="state">${o.compare ? 'Nothing rose, dropped, started or stopped.' : 'Choose 24 hours, 7 days or 30 days to compare with the time before.'}</div>`;
+    return safe(() => `<section class="card rec">${head('What changed in what we record', o.more ? `Worst first. ${o.more} more on their pages.` : 'Worst first, from every page')}${body}</section>`, 'What changed in what we record');
+  }
+  let out = '';
+  if (page !== 'people') out += safe(() => recordsCard(page), 'Everything we record here');
+  if (page !== 'people' && page !== 'first-note') out += safe(() => serverCard(page), 'Server calls');
+  if (page === 'problems') {
+    out += safe(() => logsCard('The server\'s own jobs', R.arr(rec.jobs).map((j) => [[esc(j.job) + (j.bad ? `<div class="rec-sub">${esc('Last failed ' + recAgo(j.last_bad) + (j.error ? ': ' + j.error : ''))}</div>` : ''), 'l'],
+      [esc(R.fmt(j.ok) + ' ran' + (j.bad ? ', ' + R.fmt(j.bad) + ' failed' : '')), 'r']]), 'Kept 30 days. ' + cap1(R.period(D))), 'Jobs');
+    out += safe(() => logsCard('Meeting jobs', pairs(rec.meeting_jobs)), 'Meeting jobs');
+  }
+  if (page === 'money') out += safe(() => logsCard('Paddle messages', pairs(rec.paddle)), 'Paddle');
+  if (page === 'growth') out += safe(() => logsCard('Emails sent', pairs(rec.emails)), 'Emails');
+  if (page === 'people') {
+    const f = rec.feedback || {};
+    out += safe(() => logsCard('What people sent us', [[['Answers in the app', 'l'], [esc(R.fmt(f.app)), 'r']], [['Messages on the website', 'l'], [esc(R.fmt(f.site)), 'r']]],
+      cap1(R.period(D)) + '. Last one ' + recAgo(f.last)), 'Feedback');
+  }
+  return out;
+}
+
 // More numbers: one row at the bottom of each page. It opens in place and remembers its state on this device.
 function moreRow(page, words) {
   const open = store.get('an.owner.more.' + page, '') === '1';
-  return `<div class="more"><button type="button" class="more-btn" data-more="${page}" aria-expanded="false" aria-controls="more-${page}"><span class="more-name">More numbers</span>` +
+  return recordsBlock(page) + `<div class="more"><button type="button" class="more-btn" data-more="${page}" aria-expanded="false" aria-controls="more-${page}"><span class="more-name">More numbers</span>` +
     `<span class="more-words">${esc(words)}</span>${svg(ICON.down, 20, 'chev')}</button><div class="more-body" id="more-${page}" hidden></div></div>` +
     (open ? `<i hidden data-open-more="${page}"></i>` : '');
 }
