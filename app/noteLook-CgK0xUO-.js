@@ -1,0 +1,2 @@
+import{dh as c}from"./index-Dk4aTSgQ.js";function e(r,o=c){switch(r){case"voice":return{icon:"mic",colour:o.amber};case"upload":return{icon:"play",colour:o.amber};case"meeting":return{icon:"video",colour:o.violet};case"lecture":return{icon:"cap",colour:o.sky};case"photo":return{icon:"doc",colour:o.amber};default:return{icon:"doc",colour:o.sky}}}function n(r,o=c){return r==="meeting"||r==="lecture"?e(r,o):{icon:"mic",colour:o.amber}}export{e as n,n as t};
+//# sourceMappingURL=noteLook-CgK0xUO-.js.map
