@@ -243,7 +243,7 @@ MORE.money = () => {
     ['Plans', `${num(S.pro)} Pro, ${num(S.lite)} Lite`, `${num(S.yearly)} yearly, ${num(S.monthly)} monthly`],
   ]), 'kBuyers'));
   const TO = (D.trials && D.trials.outcomes) || {};
-  const tl = [['Paid', num(TO.converted), 'green'], ['In trial', num(TO.in_trial), 'blue'], ['Cancelled', num(TO.cancelled), 'amber'], ['Ended', num(TO.ended_monthly) + num(TO.ended_yearly), 'grey'], ['Refunded', num(TO.refunded), 'red'], ['Unknown', num(TO.unknown), 'grey']].filter((x) => x[1] > 0);
+  const tl = [['Paid', num(TO.converted), 'green'], ['In trial', num(TO.in_trial), 'blue'], ['Cancelled', num(TO.cancelled), 'amber'], ['Payment failed', num(TO.payment_failed), 'red'], ['Ended', num(TO.ended_monthly) + num(TO.ended_yearly), 'grey'], ['Refunded', num(TO.refunded), 'red'], ['Unknown', num(TO.unknown), 'grey']].filter((x) => x[1] > 0);
   const picked = arr(D.paywall_new && D.paywall_new.picked).filter((x) => num(x.people) > 0);
   out.push(mrow(
     plat !== 'web' ? mcard('Trials by outcome', num(D.trials && D.trials.total) ? `${num(D.trials.total)} trials in this period` : 'No trials in this period', mbars(tl.map(([label, n, colour]) => ({ label, n, colour }))), 'cTrials trialLine', 'bars38') : '',
